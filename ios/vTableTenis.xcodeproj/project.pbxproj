@@ -1,0 +1,499 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		008D1171D254D04134E5AF93 /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4339A8A9B838A21B132A99 /* CameraController.swift */; };
+		075B402334440EDF682963B8 /* CapturePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9984A4D29F94DEFDD192A03E /* CapturePreviewView.swift */; };
+		0775F08135037C7397ECBF04 /* LumaExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD62ED4EEF88B0D6BCB95A0 /* LumaExtractor.swift */; };
+		0D184C848CE6F71D653C788D /* CaptureHealthMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D0DDD40B13FFF31829025C4 /* CaptureHealthMonitor.swift */; };
+		10E308CEDD9F72B09C1B6593 /* LiveTrackingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4443256B0919D0A0261E146 /* LiveTrackingEngine.swift */; };
+		156403ED771A04C45F5ECD2E /* CameraIntrinsicsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D9BF4DCA251E8D0A61A767 /* CameraIntrinsicsReader.swift */; };
+		1A637F636899ACE8497AAB6F /* tt7.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 6A9EECDBF065038F07CADA21 /* tt7.mlpackage */; };
+		1C00561612F45A6C71B3C29F /* ttseg.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 5B5E6F80F4F01B7D0F865C66 /* ttseg.mlpackage */; };
+		1C3A5FE2EB25FCCCD03899BB /* ISOServo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D72F0505F004B701A655D10 /* ISOServo.swift */; };
+		1C97AF27B816D8D38956260F /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADBC408A6CC793BCF51752C /* CaptureView.swift */; };
+		29668BBA75A752C878106761 /* CameraHardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = A56F0CE430AC8A7A43821111 /* CameraHardware.swift */; };
+		379F5B958CB029F017CCC9B8 /* FrameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B677B62E61A8A6FFF1BE0153 /* FrameStore.swift */; };
+		4E2E62A1E90485660967EDA3 /* SceneLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424DFF456FD218AED7425136 /* SceneLabel.swift */; };
+		5240543726EF2C4B403A3935 /* vTableTenisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AC481B52114D5FA5BAFC52 /* vTableTenisApp.swift */; };
+		52DF02DBC62CA0016922047F /* ttnet.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = EB4FA4CCFE0CD1A78B4DC3B3 /* ttnet.mlpackage */; };
+		57F53D016CCAF9EB8BB952B2 /* CaptureConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C14B3B709FE99582DF65AB6 /* CaptureConfigurator.swift */; };
+		6494E5ADC5A7E57607D1C7ED /* LivePointEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F82E3444C9D29167FC2B903 /* LivePointEngine.swift */; };
+		67BDD2845AB23AFC901AE3E4 /* YOLOMultiArray.swift in Sources */ = {isa = PBXBuildFile; fileRef = E662D8086E1739EDCC3A11C6 /* YOLOMultiArray.swift */; };
+		686F6FA8A9B365BEF712731B /* StaticBallDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3AC54F178B13E5AFB79C04 /* StaticBallDetector.swift */; };
+		7CB7D1C47CA6A684063A3047 /* CaptureRotationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC640B1E3EDBF904AB0FADC /* CaptureRotationController.swift */; };
+		88A90BCBAC4306BAD798CC72 /* ttnetv2.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 8274D224DC225E4C3FEDA1F9 /* ttnetv2.mlpackage */; };
+		896828574F1DEB0054322FD8 /* TableCalibration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66121E1658EDDECBEF52B9C4 /* TableCalibration.swift */; };
+		8AA3950CB0ADECB273A48559 /* HUDTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D95786B864B035B1AFE45A6A /* HUDTheme.swift */; };
+		A3CD0995BE5901B9EAC33808 /* ttball.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 9018B98A82E9D79251DCD67E /* ttball.mlpackage */; };
+		AA96678527D5F56BBC525881 /* CaptureTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A8939C6904983A74A9BF4C /* CaptureTelemetry.swift */; };
+		D450A24630CC008EBA05F6F8 /* TableSegmentationDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3F82027D466763736CD30B /* TableSegmentationDetector.swift */; };
+		DD3D6509DD705570BBCE4664 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A000A48FEE74EA9F0DB2E6F /* Assets.xcassets */; };
+		FCAF1BF566C3145B91D71FDB /* YOLODetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE83B069A619F96E6838194 /* YOLODetector.swift */; };
+		FDCA10DC0531413A05912642 /* RallyCore in Frameworks */ = {isa = PBXBuildFile; productRef = D93817F5BBF56B44439D9A46 /* RallyCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0B2D108B732FA0A12F47D89E /* vTableTenis.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = vTableTenis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		14A8939C6904983A74A9BF4C /* CaptureTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTelemetry.swift; sourceTree = "<group>"; };
+		1A000A48FEE74EA9F0DB2E6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3BE83B069A619F96E6838194 /* YOLODetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YOLODetector.swift; sourceTree = "<group>"; };
+		3D0DDD40B13FFF31829025C4 /* CaptureHealthMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureHealthMonitor.swift; sourceTree = "<group>"; };
+		424DFF456FD218AED7425136 /* SceneLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneLabel.swift; sourceTree = "<group>"; };
+		45AC481B52114D5FA5BAFC52 /* vTableTenisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = vTableTenisApp.swift; sourceTree = "<group>"; };
+		4AD62ED4EEF88B0D6BCB95A0 /* LumaExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumaExtractor.swift; sourceTree = "<group>"; };
+		5B5E6F80F4F01B7D0F865C66 /* ttseg.mlpackage */ = {isa = PBXFileReference; path = ttseg.mlpackage; sourceTree = "<group>"; };
+		5C14B3B709FE99582DF65AB6 /* CaptureConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureConfigurator.swift; sourceTree = "<group>"; };
+		66121E1658EDDECBEF52B9C4 /* TableCalibration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableCalibration.swift; sourceTree = "<group>"; };
+		6A9EECDBF065038F07CADA21 /* tt7.mlpackage */ = {isa = PBXFileReference; path = tt7.mlpackage; sourceTree = "<group>"; };
+		7D72F0505F004B701A655D10 /* ISOServo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISOServo.swift; sourceTree = "<group>"; };
+		7FA0505BAA33BE8BBEA306E2 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
+		8274D224DC225E4C3FEDA1F9 /* ttnetv2.mlpackage */ = {isa = PBXFileReference; path = ttnetv2.mlpackage; sourceTree = "<group>"; };
+		8D3AC54F178B13E5AFB79C04 /* StaticBallDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaticBallDetector.swift; sourceTree = "<group>"; };
+		9018B98A82E9D79251DCD67E /* ttball.mlpackage */ = {isa = PBXFileReference; path = ttball.mlpackage; sourceTree = "<group>"; };
+		9984A4D29F94DEFDD192A03E /* CapturePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePreviewView.swift; sourceTree = "<group>"; };
+		9F82E3444C9D29167FC2B903 /* LivePointEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePointEngine.swift; sourceTree = "<group>"; };
+		A56F0CE430AC8A7A43821111 /* CameraHardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraHardware.swift; sourceTree = "<group>"; };
+		B677B62E61A8A6FFF1BE0153 /* FrameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameStore.swift; sourceTree = "<group>"; };
+		CCC640B1E3EDBF904AB0FADC /* CaptureRotationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureRotationController.swift; sourceTree = "<group>"; };
+		D4443256B0919D0A0261E146 /* LiveTrackingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTrackingEngine.swift; sourceTree = "<group>"; };
+		D95786B864B035B1AFE45A6A /* HUDTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDTheme.swift; sourceTree = "<group>"; };
+		E662D8086E1739EDCC3A11C6 /* YOLOMultiArray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YOLOMultiArray.swift; sourceTree = "<group>"; };
+		EB4FA4CCFE0CD1A78B4DC3B3 /* ttnet.mlpackage */ = {isa = PBXFileReference; path = ttnet.mlpackage; sourceTree = "<group>"; };
+		EBB1460F08CCDDF386DE1306 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		ED4339A8A9B838A21B132A99 /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		EF3F82027D466763736CD30B /* TableSegmentationDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableSegmentationDetector.swift; sourceTree = "<group>"; };
+		F6D9BF4DCA251E8D0A61A767 /* CameraIntrinsicsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraIntrinsicsReader.swift; sourceTree = "<group>"; };
+		FADBC408A6CC793BCF51752C /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		31F462F8F945732EFDC3F2B3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FDCA10DC0531413A05912642 /* RallyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1786416729B0732E6BB24B55 = {
+			isa = PBXGroup;
+			children = (
+				A9017E15707CCAC0ABC6B6CF /* App */,
+				5FB2B6A82CCB198CD2DE25F9 /* Packages */,
+				A45E7D9E83B385A47DCA6DC9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2AD54319187F66AEA5890959 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				ED4339A8A9B838A21B132A99 /* CameraController.swift */,
+				A56F0CE430AC8A7A43821111 /* CameraHardware.swift */,
+				F6D9BF4DCA251E8D0A61A767 /* CameraIntrinsicsReader.swift */,
+				5C14B3B709FE99582DF65AB6 /* CaptureConfigurator.swift */,
+				3D0DDD40B13FFF31829025C4 /* CaptureHealthMonitor.swift */,
+				CCC640B1E3EDBF904AB0FADC /* CaptureRotationController.swift */,
+				14A8939C6904983A74A9BF4C /* CaptureTelemetry.swift */,
+				B677B62E61A8A6FFF1BE0153 /* FrameStore.swift */,
+				7D72F0505F004B701A655D10 /* ISOServo.swift */,
+				4AD62ED4EEF88B0D6BCB95A0 /* LumaExtractor.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		5FB2B6A82CCB198CD2DE25F9 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				7FA0505BAA33BE8BBEA306E2 /* Core */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		A42FD5A00A9F706A68D0DADF /* Analysis */ = {
+			isa = PBXGroup;
+			children = (
+				9F82E3444C9D29167FC2B903 /* LivePointEngine.swift */,
+				D4443256B0919D0A0261E146 /* LiveTrackingEngine.swift */,
+				424DFF456FD218AED7425136 /* SceneLabel.swift */,
+				8D3AC54F178B13E5AFB79C04 /* StaticBallDetector.swift */,
+				66121E1658EDDECBEF52B9C4 /* TableCalibration.swift */,
+				EF3F82027D466763736CD30B /* TableSegmentationDetector.swift */,
+				3BE83B069A619F96E6838194 /* YOLODetector.swift */,
+				E662D8086E1739EDCC3A11C6 /* YOLOMultiArray.swift */,
+			);
+			path = Analysis;
+			sourceTree = "<group>";
+		};
+		A45E7D9E83B385A47DCA6DC9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0B2D108B732FA0A12F47D89E /* vTableTenis.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A9017E15707CCAC0ABC6B6CF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A42FD5A00A9F706A68D0DADF /* Analysis */,
+				2AD54319187F66AEA5890959 /* Capture */,
+				BEAC7C7028B218F01B5BC871 /* Models */,
+				F254B68C24D0802B6D1FAD4F /* UI */,
+				1A000A48FEE74EA9F0DB2E6F /* Assets.xcassets */,
+				EBB1460F08CCDDF386DE1306 /* Info.plist */,
+				45AC481B52114D5FA5BAFC52 /* vTableTenisApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BEAC7C7028B218F01B5BC871 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				6A9EECDBF065038F07CADA21 /* tt7.mlpackage */,
+				9018B98A82E9D79251DCD67E /* ttball.mlpackage */,
+				EB4FA4CCFE0CD1A78B4DC3B3 /* ttnet.mlpackage */,
+				8274D224DC225E4C3FEDA1F9 /* ttnetv2.mlpackage */,
+				5B5E6F80F4F01B7D0F865C66 /* ttseg.mlpackage */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F254B68C24D0802B6D1FAD4F /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				9984A4D29F94DEFDD192A03E /* CapturePreviewView.swift */,
+				FADBC408A6CC793BCF51752C /* CaptureView.swift */,
+				D95786B864B035B1AFE45A6A /* HUDTheme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E7129F97EE60AB5A5EA32F65 /* vTableTenis */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C7B3034F2A10EC171BBEC206 /* Build configuration list for PBXNativeTarget "vTableTenis" */;
+			buildPhases = (
+				1A79C91E5EEC557410AC2AB4 /* Sources */,
+				C908DC55FB6A0CA686A470EF /* Resources */,
+				31F462F8F945732EFDC3F2B3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = vTableTenis;
+			packageProductDependencies = (
+				D93817F5BBF56B44439D9A46 /* RallyCore */,
+			);
+			productName = vTableTenis;
+			productReference = 0B2D108B732FA0A12F47D89E /* vTableTenis.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7652A77216196308F1041427 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					E7129F97EE60AB5A5EA32F65 = {
+						DevelopmentTeam = U2HWNK78N8;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 13ADCDE03CD18D98F3C051F7 /* Build configuration list for PBXProject "vTableTenis" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1786416729B0732E6BB24B55;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7E3F69C5FB475BC18A3ACF9E /* XCLocalSwiftPackageReference "Core" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A45E7D9E83B385A47DCA6DC9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E7129F97EE60AB5A5EA32F65 /* vTableTenis */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C908DC55FB6A0CA686A470EF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD3D6509DD705570BBCE4664 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A79C91E5EEC557410AC2AB4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				008D1171D254D04134E5AF93 /* CameraController.swift in Sources */,
+				29668BBA75A752C878106761 /* CameraHardware.swift in Sources */,
+				156403ED771A04C45F5ECD2E /* CameraIntrinsicsReader.swift in Sources */,
+				57F53D016CCAF9EB8BB952B2 /* CaptureConfigurator.swift in Sources */,
+				0D184C848CE6F71D653C788D /* CaptureHealthMonitor.swift in Sources */,
+				075B402334440EDF682963B8 /* CapturePreviewView.swift in Sources */,
+				7CB7D1C47CA6A684063A3047 /* CaptureRotationController.swift in Sources */,
+				AA96678527D5F56BBC525881 /* CaptureTelemetry.swift in Sources */,
+				1C97AF27B816D8D38956260F /* CaptureView.swift in Sources */,
+				379F5B958CB029F017CCC9B8 /* FrameStore.swift in Sources */,
+				8AA3950CB0ADECB273A48559 /* HUDTheme.swift in Sources */,
+				1C3A5FE2EB25FCCCD03899BB /* ISOServo.swift in Sources */,
+				6494E5ADC5A7E57607D1C7ED /* LivePointEngine.swift in Sources */,
+				10E308CEDD9F72B09C1B6593 /* LiveTrackingEngine.swift in Sources */,
+				0775F08135037C7397ECBF04 /* LumaExtractor.swift in Sources */,
+				4E2E62A1E90485660967EDA3 /* SceneLabel.swift in Sources */,
+				686F6FA8A9B365BEF712731B /* StaticBallDetector.swift in Sources */,
+				896828574F1DEB0054322FD8 /* TableCalibration.swift in Sources */,
+				D450A24630CC008EBA05F6F8 /* TableSegmentationDetector.swift in Sources */,
+				FCAF1BF566C3145B91D71FDB /* YOLODetector.swift in Sources */,
+				67BDD2845AB23AFC901AE3E4 /* YOLOMultiArray.swift in Sources */,
+				1A637F636899ACE8497AAB6F /* tt7.mlpackage in Sources */,
+				A3CD0995BE5901B9EAC33808 /* ttball.mlpackage in Sources */,
+				52DF02DBC62CA0016922047F /* ttnet.mlpackage in Sources */,
+				88A90BCBAC4306BAD798CC72 /* ttnetv2.mlpackage in Sources */,
+				1C00561612F45A6C71B3C29F /* ttseg.mlpackage in Sources */,
+				5240543726EF2C4B403A3935 /* vTableTenisApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		270911F4F4FA677E1DDE5F04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		82ACA2BBCCB766CC4B293783 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		918E8B271E4B9D13A4B0491C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U2HWNK78N8;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.vaha.vtabletenis;
+				PRODUCT_NAME = vTableTenis;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		96BEAC4DEFB47B5895D41CD5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U2HWNK78N8;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_OPTIMIZATION_LEVEL = "-O";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = net.vaha.vtabletenis;
+				PRODUCT_NAME = vTableTenis;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		13ADCDE03CD18D98F3C051F7 /* Build configuration list for PBXProject "vTableTenis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				82ACA2BBCCB766CC4B293783 /* Debug */,
+				270911F4F4FA677E1DDE5F04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C7B3034F2A10EC171BBEC206 /* Build configuration list for PBXNativeTarget "vTableTenis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96BEAC4DEFB47B5895D41CD5 /* Debug */,
+				918E8B271E4B9D13A4B0491C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7E3F69C5FB475BC18A3ACF9E /* XCLocalSwiftPackageReference "Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Core;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D93817F5BBF56B44439D9A46 /* RallyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RallyCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7652A77216196308F1041427 /* Project object */;
+}

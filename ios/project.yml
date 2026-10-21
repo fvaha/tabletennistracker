@@ -1,0 +1,49 @@
+name: vTableTenis
+options:
+  bundleIdPrefix: net.vaha
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  RallyCore:
+    path: Core
+
+targets:
+  vTableTenis:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: RallyCore
+        product: RallyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.vaha.vtabletenis
+        PRODUCT_NAME: vTableTenis
+        INFOPLIST_FILE: App/Info.plist
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # Tim za potpisivanje — bez njega `xcodebuild` za uređaj pada, a
+        # automatsko potpisivanje ne zna čiji profil tražiti.
+        DEVELOPMENT_TEAM: U2HWNK78N8
+        CURRENT_PROJECT_VERSION: 2
+        MARKETING_VERSION: "0.1.0"
+      configs:
+        # Debug se optimizira kao Release za aplikacijski target.
+        #
+        # Razlog: mjerenje frame ratea. Neoptimizirani Swift obrađuje frame
+        # 10-30x sporije, pa kamera na 240 fps tiho pada na ~37 fps i
+        # aplikacija izgleda pokvareno. Za korak-po-korak debugiranje logike
+        # koristi `swift test` nad RallyCore paketom (tamo Debug ostaje -Onone).
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule
+          GCC_OPTIMIZATION_LEVEL: "-O"
