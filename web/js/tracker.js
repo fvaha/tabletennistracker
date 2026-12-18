@@ -9,7 +9,7 @@ const BIG = 3;
 const WIN_W = 128, WIN_H = 96;
 const KEEP = 9;
 const IDLE_SCAN = 2;
-const SURE = 0.42;
+const SURE = 0.38;
 const BAT_SURE = 0.45;
 const CLOSE_UP = 256;
 const BODY = 512;
