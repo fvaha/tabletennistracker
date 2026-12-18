@@ -4,9 +4,9 @@ import { BALL_R, LENGTH, NET_HEIGHT, WIDTH, cameraCentre, fitFlight, norm, onPla
 const CHUNK_GAP = 0.3;   // s bez loptice: prekid putanje
 const RALLY_GAP = 1.6;   // s bez skoka: poen je gotov
 const EDGE = 0.07;       // m, koliko van ivice stola skok sme da se pojavi
-const BREAK_COST = 14;   // koliko fit mora da bude bolji da bi dobio novi zavoj
+const BREAK_COST = 40;   // koliko fit mora da bude bolji da bi dobio novi zavoj (skalirano sa sigmom)
 const MAX_SPEED = 35;    // m/s, najbrzi udarac ikad izmeren
-const FIT_LIMIT = 2.6;   // let ciji su poeni dalje od ovoga se ne veruje
+const FIT_LIMIT = 3.4;   // let ciji su poeni dalje od ovoga se ne veruje
 
 /** Zadrzi najduzi verodostojan niz pokreta u svakom delu. Ostalo su druge bele stvari, ne loptica. */
 export function clean(track, unit, fps) {
@@ -50,7 +50,7 @@ const evalQ = (q, t) => { const d = t - q.t0; return [q.a[0] + d * (q.a[1] + d *
 
 /** Razbij putanju na glatke lukove. Svaki spoj je skok ili udarac. */
 export function arcs(pts, unit) {
-  const n = pts.length, sigma = 1.3 * unit, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0), fits = {};
+  const n = pts.length, sigma = 2.4 * unit, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0), fits = {};
   best[0] = 0;
   for (let j = 3; j <= n; j++) {
     for (let i = Math.max(0, j - 40); i <= j - 3; i++) {
@@ -100,18 +100,27 @@ function testBounce(cam, a, b, j, sigma) {
   const anchor = { t: j.t, p };
   const pa = unbroken([...a.pts].reverse(), j.t).reverse(), pb = unbroken(b.pts, j.t);
   const through = (v, k) => [v[0] * k, v[1] * k, -v[2] * k];
-  let before, after;
-  if (pa.length >= pb.length) {
-    before = fitFlight(cam, pa, anchor, { sigma });
-    after = before && fitFlight(cam, pb, anchor, { sigma, prior: through(before.v, 0.9) });
-  } else {
-    after = fitFlight(cam, pb, anchor, { sigma });
-    before = after && fitFlight(cam, pa, anchor, { sigma, prior: through(after.v, 1.1) });
-  }
-  if (!before || !after || before.err > FIT_LIMIT || after.err > FIT_LIMIT) return null;
-  if (before.v[2] > -0.3 || after.v[2] < 0.3) return null;
-  if (before.v[0] * after.v[0] < 0 || Math.abs(before.v[0]) < 0.4) return null;
-  if (norm(before.v) > MAX_SPEED || after.v[2] > -before.v[2] * 1.6 + 0.8) return null;
+  // Probaj oba redosleda fitovanja: duzi luk prvo, pa kradji; prihvati onaj koji daje fizicki ispravan skok.
+  const attempt = beforeFirst => {
+    let before, after;
+    if (beforeFirst) {
+      before = fitFlight(cam, pa, anchor, { sigma });
+      after = before && fitFlight(cam, pb, anchor, { sigma, prior: through(before.v, 0.9) });
+    } else {
+      after = fitFlight(cam, pb, anchor, { sigma });
+      before = after && fitFlight(cam, pa, anchor, { sigma, prior: through(after.v, 1.1) });
+    }
+    if (!before || !after || before.err > FIT_LIMIT || after.err > FIT_LIMIT) return null;
+    if (before.v[2] > -0.3 || after.v[2] < 0.3) return null;
+    if (before.v[0] * after.v[0] < 0 || Math.abs(before.v[0]) < 0.4) return null;
+    if (norm(before.v) > MAX_SPEED || after.v[2] > -before.v[2] * 1.6 + 0.8) return null;
+    return { before, after };
+  };
+  const first = pa.length >= pb.length;
+  const a1 = attempt(first), a2 = attempt(!first);
+  const got = a1 && a2 ? (a1.before.err + a1.after.err <= a2.before.err + a2.after.err ? a1 : a2) : (a1 ?? a2);
+  if (!got) return null;
+  const { before, after } = got;
   const r = refineBounce(cam, pa, pb, j.t, p, before, after, sigma);
   const best = r && onTable(r.p) && r.before.v[0] * before.v[0] > 0 ? r : { t: j.t, p, before, after };
   return { kind: 'bounce', ...best, x: j.x, y: j.y, dir: Math.sign(before.v[0]), from: a.pts[0].t, to: b.pts[b.pts.length - 1].t };
@@ -125,7 +134,7 @@ export function findEvents(track, cam, unit) {
     for (let i = 0; i + 1 < s.length; i++) {
       const j = join(s[i], s[i + 1]);
       const low = [s[i].pts[s[i].pts.length - 1], s[i + 1].pts[0]].reduce((p, q) => (q.y > p.y ? q : p));
-      const b = testBounce(cam, s[i], s[i + 1], j, 1.5 * unit) ?? (low.y > j.y ? testBounce(cam, s[i], s[i + 1], low, 1.5 * unit) : null);
+      const b = testBounce(cam, s[i], s[i + 1], j, 2.4 * unit) ?? (low.y > j.y ? testBounce(cam, s[i], s[i + 1], low, 2.4 * unit) : null);
       if (b) { events.push(b); continue; }
       const xs = [s[i], s[i + 1]].map(k => k.pts.map(p => alongTable(cam, [p.x, p.y])).filter(v => v !== null));
       if (xs.some(v => v.length < 2)) continue;
