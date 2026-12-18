@@ -6,10 +6,10 @@ import { choosePlayers, heldBats, lookAt } from './people.js';
 
 export const W = 512, H = 288;
 const BIG = 3;
-const WIN_W = 128, WIN_H = 96;
+const WIN_W = 176, WIN_H = 128;
 const KEEP = 9;
-const IDLE_SCAN = 2;
-const SURE = 0.38;
+const IDLE_SCAN = 1;
+const SURE = 0.34;
 const BAT_SURE = 0.45;
 const CLOSE_UP = 256;
 const BODY = 512;
