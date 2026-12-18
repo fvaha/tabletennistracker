@@ -64,21 +64,37 @@ export function drawAnnotated(g, W, H, t, src, opts) {
 
   if (layers.ball) {
     const R = Math.max(6, W / 160);
-    for (let age = 0.3; age >= 0; age -= 0.02) {
-      const p = ballPixel(res.track, t - age);
-      if (!p) continue;
-      g.globalAlpha = 0.08 + 0.32 * (1 - age / 0.3);
+    const dets = data.raw?.ball ?? [];
+    // traka: samo prave detekcije iz pracenja (isto kao sto si video uzivo), bez interpolacije
+    for (const q of dets) {
+      const age = t - q.t;
+      if (age < 0 || age > 0.32) continue;
+      g.globalAlpha = 0.08 + 0.34 * (1 - age / 0.32);
       g.fillStyle = '#f2b21b';
-      g.beginPath(); g.arc(X(p.x), Y(p.y), Math.max(1.2, R * 0.22 * (1 - age / 0.3)), 0, 7); g.fill();
+      g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.2, R * 0.24 * (1 - age / 0.32)), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
-    const p = ballPixel(res.track, t);
-    if (p) {
-      // samo prsten oko prave loptice, da se ne pomesa sa belom lopticom u snimku
+    // prsten tacno na izmerenoj poziciji loptice (najbliza detekcija u okviru 40 ms)
+    let best = null, bd = 0.045;
+    for (const q of dets) { const d = Math.abs(q.t - t); if (d < bd) { bd = d; best = q; } }
+    if (best) {
+      const bx = X(best.x), by = Y(best.y);
       g.strokeStyle = '#f2b21b'; g.lineWidth = Math.max(2, R * 0.28);
-      g.beginPath(); g.arc(X(p.x), Y(p.y), R, 0, 7); g.stroke();
+      g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
       g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
-      g.beginPath(); g.arc(X(p.x), Y(p.y), R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();
+      g.beginPath(); g.arc(bx, by, R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();
+      // brzina aktivnog udarca pored loptice
+      if (layers.speeds) {
+        let act = null;
+        for (const r of res.rallies) for (const sh of r.shots) if (sh.kmh && sh.t <= t + 0.03 && sh.t >= t - 2.5) act = sh;
+        if (act) {
+          const label = `${Math.round(act.kmh)} km/h`;
+          g.font = `700 ${Math.max(12, R * 1.15)}px system-ui, sans-serif`; g.textAlign = 'left';
+          const tw = g.measureText(label).width + 10, lx = bx + R * 1.6, ly = by - R * 1.6;
+          g.fillStyle = 'rgb(13 13 15 / 0.8)'; g.beginPath(); g.roundRect(lx - 4, ly - R * 1.1, tw, R * 1.5, 6); g.fill();
+          g.fillStyle = '#f2b21b'; g.fillText(label, lx + 1, ly);
+        }
+      }
     }
   }
 
@@ -96,11 +112,14 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     for (const r of res.rallies) for (const s of r.shots) {
       if (!s.kmh) continue;
       const b = s.bounces?.[0];
-      const age = t - (b ? b.t : s.t);
-      if (age < -0.05 || age > 1.1 || !b) continue;
-      const a = Math.max(0, 1 - age / 1.1);
+      const atHit = s.seenHit && s.hx != null && s.hy != null;
+      const tt = atHit ? s.t : (b ? b.t : s.t), ax = atHit ? s.hx : (b ? b.x : null), ay = atHit ? s.hy : (b ? b.y : null);
+      if (ax == null) continue;
+      const age = t - tt;
+      if (age < -0.05 || age > 0.9) continue;
+      const a = Math.max(0, 1 - age / 0.9);
       g.globalAlpha = a;
-      const label = `${Math.round(s.kmh)} km/h`, px = X(b.x), py = Y(b.y) - 18;
+      const label = `${Math.round(s.kmh)} km/h`, px = X(ax), py = Y(ay) - 18;
       g.font = '700 15px system-ui, sans-serif'; g.textAlign = 'center';
       const w = g.measureText(label).width + 14;
       g.fillStyle = 'rgb(13 13 15 / 0.82)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();

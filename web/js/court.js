@@ -1,10 +1,10 @@
 // Sto nacrtan na dva nacina: odozgo sa mestima doskoka, i u 3D sa ponovljenim letom loptice.
-import { LENGTH, NET_HEIGHT, TABLE, WIDTH, cameraCentre, cross, dot, norm, project } from './geom.js';
-import { ballAt } from './analysis.js';
+import { LENGTH, NET_HEIGHT, TABLE, WIDTH, cameraCentre, cross, dot, norm, onPlane, project } from './geom.js';
+import { ballAt, ballPixel } from './analysis.js';
 
 export const SIDE = ['#4cc9f0', '#f72585'];
 const INK = '#f3eee5', TOP = '#15354a', LINE = 'rgb(243 238 229 / 0.8)';
-const TAIL = 0.45;
+const TAIL = 0.8;
 
 export function sharp(canvas) {
   const r = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
@@ -109,8 +109,24 @@ export function drawReplay(canvas, data, t, turn, tilt) {
   }
   g.globalAlpha = 1;
   drawNet(g, cam);
+  // 3D tacka: pikselska putanja loptice podignuta na glatku visinu (0 na skokovima, luk izmedju njih).
+  // Tako nema skokova/eksplozija iz fitova, a loptica prati stvarnu putanju iz snimka.
+  const bounceTs = events.filter(e => e.kind === 'bounce').map(e => e.t).sort((a, b) => a - b);
+  const heightAt = u => {
+    if (!bounceTs.length) return 0.25;
+    let lo = -Infinity, hi = Infinity;
+    for (const bt of bounceTs) { if (bt <= u) lo = bt; else if (bt < hi) hi = bt; }
+    if (isFinite(lo) && isFinite(hi) && hi > lo) { const x = (u - lo) / (hi - lo); return 0.02 + 0.38 * 4 * x * (1 - x); }
+    const near = isFinite(lo) ? lo : hi;
+    return 0.02 + Math.min(0.35, 0.12 + Math.abs(u - near) * 1.2);
+  };
+  const at3 = u => {
+    const px = ballPixel(data.result.track, u);
+    if (!px) return null;
+    return onPlane(data.cam, [px.x, px.y], heightAt(u));
+  };
   const path = [];
-  for (let u = t - TAIL; u <= t + 1e-6; u += 1 / 90) path.push({ p: ballAt(events, u), age: (t - u) / TAIL });
+  for (let u = t - TAIL; u <= t + 1e-6; u += 1 / 90) path.push({ p: at3(u), age: (t - u) / TAIL });
   g.lineCap = 'round'; g.strokeStyle = SIDE[0];
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i];
@@ -119,7 +135,7 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     shape(g, cam, [a.p, b.p]); g.stroke();
   }
   g.globalAlpha = 1;
-  const now = ballAt(events, t);
+  const now = at3(t);
   if (!now) return false;
   if (now[0] > 0 && now[0] < LENGTH && now[1] > 0 && now[1] < WIDTH) { const [x, y] = project(cam, [now[0], now[1], 0]); g.fillStyle = 'rgb(0 0 0 / 0.5)'; g.beginPath(); g.ellipse(x, y, 6, 3, 0, 0, 7); g.fill(); }
   const [x, y] = project(cam, now);

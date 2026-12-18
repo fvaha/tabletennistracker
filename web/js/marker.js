@@ -1,5 +1,33 @@
 // Uredjivac uglova stola: cetiri tacke koje se vuku preko slike, sa zumom i pomeranjem.
 
+
+const _cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+function insideQuad(p, q) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const s = Math.sign(_cross(q[i], q[(i + 1) % 4], p));
+    if (!s) continue;
+    if (!sign) sign = s; else if (s !== sign) return false;
+  }
+  return true;
+}
+function nearestOnSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1;
+  let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l;
+  t = Math.max(0, Math.min(1, t));
+  return [a[0] + t * dx, a[1] + t * dy];
+}
+/** Drzi tacku unutar cetvorougla stola (ako je van, vrati najblizu tacku na ivici). */
+function clampToQuad(p, q) {
+  if (!q || q.length < 4 || insideQuad(p, q)) return p;
+  let best = null, bd = Infinity;
+  for (let i = 0; i < 4; i++) {
+    const c = nearestOnSeg(p, q[i], q[(i + 1) % 4]), d = Math.hypot(c[0] - p[0], c[1] - p[1]);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best ?? p;
+}
+
 const DOT_R = 9;
 const HIT = 24;
 
@@ -107,8 +135,9 @@ export class Marker {
     const p = this.toImage(e);
     const target = this.drag.type === 'net' ? this.netPts?.[this.drag.i] : this.corners[this.drag.i];
     if (!target) return;
-    target[0] = Math.max(0, Math.min(this.image.width, p[0]));
-    target[1] = Math.max(0, Math.min(this.image.height, p[1]));
+    let x = Math.max(0, Math.min(this.image.width, p[0])), y = Math.max(0, Math.min(this.image.height, p[1]));
+    if (this.drag.type === 'net') [x, y] = clampToQuad([x, y], this.corners);
+    target[0] = x; target[1] = y;
     this.draw();
   }
 

@@ -152,27 +152,61 @@ function recheck() {
 }
 
 // --- pracenje snimka ---
-function drawLive(canvas, f, trail) {
-  const { canvas: shot, area } = f, g = canvas.getContext('2d');
-  const { k } = layout(area), s = shot.width / 512;
-  const at = (x, y) => [((x - area.left) * k + (512 - area.width * k) / 2) * s, ((y - area.top) * k + (288 - area.height * k) / 2) * s];
+function drawLive(canvas, f, trail, info) {
+  const shot = f.canvas, area = f.area, Wc = canvas.width, Hc = canvas.height, g = canvas.getContext('2d');
+  const { k } = layout(area), ox = (512 - area.width * k) / 2, oy = (288 - area.height * k) / 2, sc = Wc / 512;
+  const at = (x, y) => [((x - area.left) * k + ox) * sc, ((y - area.top) * k + oy) * sc];
   if (!f._held) f._held = { people: [], bats: [] };
   if (f.people) f._held.people = f.people;
   if (f.bats) f._held.bats = f.bats;
-  if (canvas.width !== shot.width) { canvas.width = shot.width; canvas.height = shot.height; }
-  g.drawImage(shot, 0, 0);
-  g.lineCap = 'round'; g.lineWidth = 2.5;
+  g.drawImage(shot, 0, 0, Wc, Hc);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // igraci
   for (const p of f._held.people) {
-    g.strokeStyle = SIDE[p.side] ?? '#f3eee5';
+    g.strokeStyle = SIDE[p.side] ?? '#8be9fd'; g.lineWidth = 2.5;
     g.beginPath();
     for (const [i, j] of BONES) { const a = p.pts[i], b = p.pts[j]; if (a.v > 0.35 && b.v > 0.35) { g.moveTo(...at(a.x, a.y)); g.lineTo(...at(b.x, b.y)); } }
     g.stroke();
+    g.fillStyle = SIDE[p.side] ?? '#8be9fd';
+    for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { const a = p.pts[i]; if (a.v > 0.35) { g.beginPath(); g.arc(...at(a.x, a.y), 2.2, 0, 7); g.fill(); } }
   }
-  for (const b of f._held.bats) { const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1); g.strokeStyle = SIDE[b.side] ?? '#f3eee5'; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
-  trail.push(f.ball);
-  if (trail.length > 12) trail.shift();
-  trail.forEach((b, i) => { if (!b) return; g.globalAlpha = (i + 1) / trail.length; g.fillStyle = SIDE[0]; g.beginPath(); g.arc(...at(b.x, b.y), 2 + (4 * i) / 12, 0, 7); g.fill(); });
-  g.globalAlpha = 1;
+  // reketi
+  for (const b of f._held.bats) { const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1); g.strokeStyle = SIDE[b.side] ?? '#8be9fd'; g.lineWidth = 2.2; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+  // trag loptice: zadnje 2 s, glatka kriva + tackice
+  const t = f.t, pts = trail.filter(q => q && t - q.t <= 2.0);
+  if (pts.length > 1) {
+    g.strokeStyle = 'rgb(242 178 27 / 0.92)'; g.lineWidth = 3.2;
+    let [px, py] = at(pts[0].x, pts[0].y); g.beginPath(); g.moveTo(px, py);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x1, y1] = at(pts[i].x, pts[i].y), [x2, y2] = at(pts[i + 1].x, pts[i + 1].y);
+      g.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
+    }
+    const [lx, ly] = at(pts[pts.length - 1].x, pts[pts.length - 1].y); g.lineTo(lx, ly); g.stroke();
+    g.fillStyle = '#f2b21b';
+    for (let i = 0; i < pts.length; i += 6) { const [x, y] = at(pts[i].x, pts[i].y); g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+  }
+  // trenutna loptica: prsten kao u rezultatu
+  if (f.ball) {
+    const [x, y] = at(f.ball.x, f.ball.y);
+    g.strokeStyle = '#f2b21b'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
+    g.strokeStyle = 'rgb(13 13 15 / 0.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 11.5, 0, 7); g.stroke();
+  }
+  // brojac udaraca i brzina u uglu
+  if (info) {
+    const num = String(info.shots);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.lineJoin = 'round'; g.strokeStyle = 'rgb(13 13 15 / 0.75)'; g.lineWidth = 5;
+    g.font = '800 38px system-ui, sans-serif';
+    g.strokeText(num, 24, 62); g.fillStyle = '#f2b21b'; g.fillText(num, 24, 62);
+    const wn = g.measureText(num).width;
+    g.font = '600 18px system-ui, sans-serif';
+    const word = info.shots === 1 ? 'udarac' : 'udarca';
+    g.strokeText(word, 24 + wn + 12, 59); g.fillStyle = '#f3eee5'; g.fillText(word, 24 + wn + 12, 59);
+    if (info.kmh) {
+      g.font = '700 20px system-ui, sans-serif';
+      g.strokeText(`${Math.round(info.kmh)} km/h`, 24, 96); g.fillStyle = '#f2b21b'; g.fillText(`${Math.round(info.kmh)} km/h`, 24, 96);
+    }
+  }
 }
 
 async function runTrack(cam) {
@@ -200,12 +234,25 @@ async function runTrack(cam) {
     if (withPlayers && !state.nets?.pose) { note.textContent = 'Ucitavam pracenje tela...'; state.nets.pose = await loadPose(); }
     const nets = { ball: state.nets.ball, bat: withBats ? state.nets.bat : null, pose: withPlayers ? state.nets.pose : null };
     $('track-title').textContent = 'Pratim';
-    const liveCanvas = $('live'), trail = [];
+    const liveCanvas = $('live'), trail = [], info = { shots: 0, kmh: null };
+    let frameNo = 0;
     state.abort = new AbortController();
     const raw = await track(v, nets, {
       cam, from, to, signal: state.abort.signal,
       onFrame: f => {
-        drawLive(liveCanvas, f, trail);
+        if (f.ball) { trail.push(f.ball); if (trail.length > 240) trail.shift(); }
+        frameNo++;
+        // svakih pola sekunde brza procena broja udaraca i brzine za brojac u uglu
+        if (cam && trail.length > 6 && frameNo % 15 === 0) {
+          try {
+            const unit = 1 / layout(f.area).k;
+            const quick = analyse(trail.slice(-120), cam, unit, 30);
+            if (quick.stats) info.shots = quick.stats.shots;
+            const ss = quick.rallies.flatMap(r => r.shots).filter(q => q.kmh);
+            if (ss.length) info.kmh = ss[ss.length - 1].kmh;
+          } catch { /* samo prikaz */ }
+        }
+        drawLive(liveCanvas, f, trail, info);
         bar.style.width = `${Math.round(12 + f.progress * 88)}%`;
         note.textContent = `Pratim... ${Math.round(f.progress * 100)}%`;
       },
