@@ -164,12 +164,13 @@ function drawLive(canvas, f, trail, info) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   // igraci
   for (const p of f._held.people) {
-    g.strokeStyle = SIDE[p.side] ?? '#8be9fd'; g.lineWidth = 2.5;
-    g.beginPath();
-    for (const [i, j] of BONES) { const a = p.pts[i], b = p.pts[j]; if (a.v > 0.5 && b.v > 0.5) { g.moveTo(...at(a.x, a.y)); g.lineTo(...at(b.x, b.y)); } }
-    g.stroke();
-    g.fillStyle = SIDE[p.side] ?? '#8be9fd';
-    for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { const a = p.pts[i]; if (a.v > 0.35) { g.beginPath(); g.arc(...at(a.x, a.y), 2.2, 0, 7); g.fill(); } }
+    const col = SIDE[p.side] ?? '#8be9fd';
+    const L = (i, j, w, a) => { const A = p.pts[i], B = p.pts[j]; if (A.v > 0.5 && B.v > 0.5) { g.strokeStyle = col; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(...at(A.x, A.y)); g.lineTo(...at(B.x, B.y)); g.stroke(); g.globalAlpha = 1; } };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const [i, j] of BONES) L(i, j, 8, 0.28);
+    for (const [i, j] of BONES) L(i, j, 2.6, 0.85);
+    const h = p.pts[0];
+    if (h.v > 0.5) { g.fillStyle = col; g.beginPath(); g.arc(...at(h.x, h.y), 8, 0, 7); g.fill(); }
   }
   // reketi
   for (const b of f._held.bats) { const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1); g.strokeStyle = SIDE[b.side] ?? '#8be9fd'; g.lineWidth = 2.2; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }

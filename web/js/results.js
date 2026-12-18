@@ -42,17 +42,12 @@ export function drawAnnotated(g, W, H, t, src, opts) {
   if (layers.players && data.people?.length) {
     const q = at(data.people, t);
     if (q?.list) for (const p of q.list) {
-      g.strokeStyle = SIDE[p.side] ?? '#f3eee5'; g.lineWidth = 2;
-      g.beginPath();
-      for (const [i, j] of BONES) {
-        const a = p.pts[i], b = p.pts[j];
-        if (a.v > 0.5 && b.v > 0.5) { g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); }
-      }
-      g.stroke();
-      for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
-        const a = p.pts[i];
-        if (a.v > 0.5) { g.fillStyle = SIDE[p.side] ?? '#f3eee5'; g.beginPath(); g.arc(X(a.x), Y(a.y), 2.4, 0, 7); g.fill(); }
-      }
+      const col = SIDE[p.side] ?? '#f3eee5';
+      const L = (i, j, w, a) => { const A = p.pts[i], B = p.pts[j]; if (A.v > 0.5 && B.v > 0.5) { g.strokeStyle = col; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(X(A.x), Y(A.y)); g.lineTo(X(B.x), Y(B.y)); g.stroke(); g.globalAlpha = 1; } };
+      for (const [i, j] of BONES) L(i, j, 9, 0.28);
+      for (const [i, j] of BONES) L(i, j, 3, 0.85);
+      const h = p.pts[0];
+      if (h.v > 0.5) { g.fillStyle = col; g.beginPath(); g.arc(X(h.x), Y(h.y), 9, 0, 7); g.fill(); }
     }
   }
 
@@ -134,7 +129,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
 export class Results {
   constructor({ onProblem = () => {} } = {}) {
     this.data = null; this.view = 'replay'; this.turn = 0; this.tilt = 0.42; this.t = 0; this.replayT = 0; this.lastTs = 0; this.onProblem = onProblem;
-    this.layers = { ball: true, players: true, bats: true, table: true, speeds: true, close: false };
+    this.layers = { ball: true, players: false, bats: false, table: true, speeds: true, close: false };
     this.video = $('video');
     this.picture = $('picture');
     this.g = this.picture.getContext('2d');
