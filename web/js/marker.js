@@ -121,7 +121,7 @@ export class Marker {
   }
 
   /** Linija mreze (dve tacke u pikselima slike) koju racunamo iz kamere, ne stavlja je korisnik. */
-  setNet(a, b) { this.net = a && b ? [a, b] : null; if (a && b && !this.netPts) this.netPts = [[...a], [...b]]; this.draw(); }
+  setNet(a, b) { this.net = a && b ? [a, b] : null; this.draw(); }
   setNetPts(pts) { this.netPts = pts ? pts.map(p => [...p]) : null; this.draw(); }
 
   draw() {

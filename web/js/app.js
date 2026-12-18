@@ -142,9 +142,10 @@ function recheck() {
   const s = state.video.width / state.img.width;
   state.cam = scaleCam(cam, s);
   // mreza se izvodi iz uglova stola (sredina duge strane), crta se kao bela isprekidana linija
-  const imgCam = cam, netPts = NET_ENDS.map(pt => project(imgCam, pt));
+  // Ako korisnik jos nije dirao mrezu, postavi je na izracunatu sredinu; posle je on vuce gde hoce.
+  if (!marker.netPts) marker.setNetPts(NET_ENDS.map(pt => project(cam, pt)));
+  const netPts = marker.netPts;
   marker.setNet(netPts[0], netPts[1]);
-  marker.setNetPts(netPts);
   verdict.textContent = 'Sto izgleda dobro. Plave tacke treba da budu na krajevima mreze; ako nisu, prevuci ih.';
   verdict.classList.remove('bad');
   $('go').disabled = false;
