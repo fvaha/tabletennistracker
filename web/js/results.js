@@ -147,7 +147,7 @@ export class Results {
     this.fill();
     try { await this.video.play(); } catch { /* korisnik pusta rucno */ }
     this.loop();
-    $('numbers').hidden = !(data.cam && data.result.stats && data.result.stats.shots);
+    $('numbers').hidden = false;
     const has = { players: Boolean(data.people?.length), bats: Boolean(data.bats?.length), table: Boolean(data.cam) };
     for (const b of $('layers').children) {
       const k = b.dataset.layer;
@@ -159,20 +159,21 @@ export class Results {
   close() { this.video.pause(); this.data = null; }
 
   fill() {
-    const { result } = this.data;
-    if (!this.data.cam || !result.stats) return;
-    const names = endNames(this.data.cam);
+    const { result, cam } = this.data;
+    const empty = { shots: 0, landed: 0, top: null, avg: null, clearance: null };
+    const stats = result.stats ?? { shots: 0, longest: 0, rallies: 0, players: [empty, empty] };
+    const names = cam ? endNames(cam) : ['Igrac 1', 'Igrac 2'];
     const order = names[0].startsWith('Desni') || names[0].startsWith('Dalji') ? [1, 0] : [0, 1];
-    const top = Math.max(0, ...result.stats.players.map(p => p.top ?? 0));
-    $('big').replaceChildren(stat('Udarci', result.stats.shots), stat('Najduzi poen', result.stats.longest, result.stats.longest === 1 ? 'udarac' : 'udaraca'), ...(top ? [stat('Najbrzi udarac', `${Math.round(top)}`, 'km/h')] : []));
+    const top = Math.max(0, ...stats.players.map(p => p.top ?? 0));
+    $('big').replaceChildren(stat('Udarci', stats.shots ?? 0), stat('Najduzi poen', stats.longest ?? 0, stats.longest === 1 ? 'udarac' : 'udaraca'), ...(top ? [stat('Najbrzi udarac', `${Math.round(top)}`, 'km/h')] : []));
     const speed = v => (v ? `${Math.round(v)} km/h` : 'nije vidjen');
     const rows = [['Udarci', p => String(p.shots)], ['Palo na sto', p => String(p.landed)], ['Najbrzi', p => speed(p.top)], ['Prosecna brzina', p => speed(p.avg)],
       ['Prosecna visina iznad mreze', p => (p.clearance === null ? 'nije vidjeno' : `${Math.max(0, Math.round(p.clearance * 100))} cm`)], ];
     const key = i => { const k = el('span', { className: 'key' }); k.style.setProperty('--c', SIDE[i]); return k; };
     $('players').replaceChildren(
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, ''), ...order.map(i => el('th', { scope: 'col' }, key(i), names[i])))),
-      el('tbody', {}, ...rows.map(([n, f]) => el('tr', {}, el('th', { scope: 'row', textContent: n }), ...order.map(i => el('td', { textContent: f(result.stats.players[i]) }))))));
-    $('rallies').replaceChildren(...result.rallies.map((r, i) => {
+      el('tbody', {}, ...rows.map(([n, f]) => el('tr', {}, el('th', { scope: 'row', textContent: n }), ...order.map(i => el('td', { textContent: f(stats.players[i] ?? empty) }))))));
+    $('rallies').replaceChildren(...(result.rallies ?? []).map((r, i) => {
       const b = el('button', { type: 'button', textContent: `Poen ${i + 1}: ${r.count} ${r.count === 1 ? 'udarac' : 'udarca'}` });
       b.addEventListener('click', () => { this.seek(r.start - 0.4); if (this.video.paused) this.toggle(); });
       return b;
@@ -183,8 +184,8 @@ export class Results {
     if (!this.data) return;
     this.t = this.video.currentTime;
     this.timeline();
+    this.court();
     if (!$('numbers').hidden) {
-      this.court();
       const now = this.data.result.rallies.findIndex(r => this.t >= r.start - 0.4 && this.t <= r.end + 0.3);
       [...$('rallies').children].forEach((b, i) => b.classList.toggle('is-on', i === now));
     }
@@ -222,8 +223,16 @@ export class Results {
   }
 
   court() {
-    if (!this.data?.cam || $('numbers').hidden) return;
-    const c = $('court'), plan = this.view === 'plan';
+    const c = $('court');
+    if (!this.data) return;
+    if (!this.data.cam) {
+      const { g, w, h } = sharp(c);
+      g.fillStyle = '#9b9aa3'; g.font = '13px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText('Oznaci uglove stola da bi video 3D prikaz i mesta doskoka.', w / 2, h / 2);
+      $('court-note').textContent = '';
+      return;
+    }
+    const plan = this.view === 'plan';
     if (plan) drawPlan(c, this.data, this.t); else drawReplay(c, this.data, this.t, this.turn, this.tilt);
     const n = this.data.result.landings.length;
     const note = plan ? `${n} ${n === 1 ? 'mesto doskoka' : 'mesta doskoka'}. Klikni tacku da vidis udarac.` : 'Prevuci da okrenes sto.';
