@@ -72,7 +72,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       const age = t - q.t;
       if (age < 0 || age > 0.32) continue;
       g.globalAlpha = 0.08 + 0.34 * (1 - age / 0.32);
-      g.fillStyle = '#4cc9f0';
+      g.fillStyle = '#86c8ff';
       g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.2, R * 0.24 * (1 - age / 0.32)), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
@@ -81,7 +81,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     for (const q of dets) { const d = Math.abs(q.t - t); if (d < bd) { bd = d; best = q; } }
     if (best) {
       const bx = X(best.x), by = Y(best.y);
-      g.strokeStyle = '#4cc9f0'; g.lineWidth = Math.max(2, R * 0.28);
+      g.strokeStyle = '#86c8ff'; g.lineWidth = Math.max(2, R * 0.28);
       g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
       g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
       g.beginPath(); g.arc(bx, by, R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();
@@ -93,7 +93,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
           const label = `${Math.round(act.kmh)} km/h`;
           g.font = `700 ${Math.max(12, R * 1.15)}px system-ui, sans-serif`; g.textAlign = 'left';
           const tw = g.measureText(label).width + 10, lx = bx + R * 1.6, ly = by - R * 1.6;
-          g.fillStyle = 'rgb(13 13 15 / 0.8)'; g.beginPath(); g.roundRect(lx - 4, ly - R * 1.1, tw, R * 1.5, 6); g.fill();
+          g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(lx - 4, ly - R * 1.1, tw, R * 1.5, 6); g.fill();
           g.fillStyle = '#f2b21b'; g.fillText(label, lx + 1, ly);
         }
       }
@@ -124,7 +124,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       const label = `${Math.round(s.kmh)} km/h`, px = X(ax), py = Y(ay) - 18;
       g.font = '700 15px system-ui, sans-serif'; g.textAlign = 'center';
       const w = g.measureText(label).width + 14;
-      g.fillStyle = 'rgb(13 13 15 / 0.82)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();
+      g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();
       g.fillStyle = SIDE[s.side]; g.fillText(label, px, py);
       g.globalAlpha = 1;
     }

@@ -186,8 +186,8 @@ export class Marker {
       const q = this.fromImage(p[0], p[1]);
       g.beginPath(); g.arc(q[0], q[1], DOT_R, 0, 7);
       g.fillStyle = 'rgb(13 13 15 / 0.55)'; g.fill();
-      g.lineWidth = 3.4; g.strokeStyle = '#f2b21b'; g.stroke();
-      g.beginPath(); g.arc(q[0], q[1], 2.2, 0, 7); g.fillStyle = '#f2b21b'; g.fill();
+      g.lineWidth = 3.4; g.strokeStyle = '#ffd23f'; g.stroke();
+      g.beginPath(); g.arc(q[0], q[1], 2.2, 0, 7); g.fillStyle = '#ffd23f'; g.fill();
     }
     // krajevi mreze: beli prstenovi sa malim krsticem
     for (const p of (this.netPts ?? [])) {

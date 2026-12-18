@@ -166,13 +166,13 @@ export class LiveTracker {
     }
     for (let i = 0; i < this.trail.length; i++) {
       const p = this.trail[i], a = (i + 1) / this.trail.length;
-      g.globalAlpha = a * 0.55; g.fillStyle = '#4cc9f0';
+      g.globalAlpha = a * 0.55; g.fillStyle = '#86c8ff';
       g.beginPath(); g.arc(p.x * kx, p.y * ky, 1.2 + 2.2 * a, 0, 7); g.fill();
     }
     g.globalAlpha = 1;
     const last = this.trail[this.trail.length - 1];
     if (last) {
-      g.strokeStyle = '#4cc9f0'; g.lineWidth = 2.5;
+      g.strokeStyle = '#86c8ff'; g.lineWidth = 2.5;
       g.beginPath(); g.arc(last.x * kx, last.y * ky, 10, 0, 7); g.stroke();
     }
     const bits = [];

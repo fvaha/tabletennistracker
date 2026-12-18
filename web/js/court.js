@@ -2,7 +2,7 @@
 import { LENGTH, NET_HEIGHT, TABLE, WIDTH, cameraCentre, cross, dot, norm, onPlane, project } from './geom.js';
 import { ballAt, ballPixel } from './analysis.js';
 
-export const SIDE = ['#4cc9f0', '#f72585'];
+export const SIDE = ['#ffd23f', '#86c8ff'];
 const INK = '#f3eee5', TOP = '#15354a', LINE = 'rgb(243 238 229 / 0.8)';
 const TAIL = 0.8;
 
