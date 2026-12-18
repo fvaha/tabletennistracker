@@ -143,7 +143,7 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     const age = t - b.u;
     g.globalAlpha = age <= TAIL ? 0.9 : Math.max(0.16, 0.9 - (age - TAIL) * 0.5);
     g.lineWidth = age <= TAIL ? 2.2 : 1.1;
-    g.strokeStyle = SIDE[0];
+    g.strokeStyle = 'rgb(243 238 229 / 0.78)';
     shape(g, cam, [a.p, b.p]); g.stroke();
   }
   // udarci: kratka vertikalna crta tamo gde je reket pogodio lopticu
@@ -154,7 +154,7 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     const top = onPlane(data.cam, [px.x, px.y], heightAt(e.t) + 0.06);
     const base = onPlane(data.cam, [px.x, px.y], 0.01);
     g.globalAlpha = e.t <= t ? 0.85 : 0.25;
-    g.strokeStyle = SIDE[e.side ?? 0]; g.lineWidth = 2;
+    g.strokeStyle = 'rgb(243 238 229 / 0.85)'; g.lineWidth = 2;
     shape(g, cam, [base, top]); g.stroke();
   }
   g.globalAlpha = 1;
