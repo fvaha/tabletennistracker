@@ -4,9 +4,10 @@ import { BALL_R, LENGTH, NET_HEIGHT, WIDTH, cameraCentre, fitFlight, norm, onPla
 const CHUNK_GAP = 0.3;   // s bez loptice: prekid putanje
 const RALLY_GAP = 1.6;   // s bez skoka: poen je gotov
 const EDGE = 0.07;       // m, koliko van ivice stola skok sme da se pojavi
-const BREAK_COST = 40;   // koliko fit mora da bude bolji da bi dobio novi zavoj (skalirano sa sigmom)
+const BREAK_COST = 14;   // koliko fit mora da bude bolji da bi dobio novi zavoj
 const MAX_SPEED = 35;    // m/s, najbrzi udarac ikad izmeren
-const FIT_LIMIT = 3.4;   // let ciji su poeni dalje od ovoga se ne veruje
+const FIT_LIMIT = 2.6;   // let ciji su poeni dalje od ovoga se ne veruje
+const LOOSE = { sigmaMul: 2.4, breakCost: 40, fitLimit: 3.4 }; // za sumnjivu detekciju (mala loptica, nizak fps)
 
 /** Zadrzi najduzi verodostojan niz pokreta u svakom delu. Ostalo su druge bele stvari, ne loptica. */
 export function clean(track, unit, fps) {
@@ -49,8 +50,8 @@ function quadratic(pts, t0) {
 const evalQ = (q, t) => { const d = t - q.t0; return [q.a[0] + d * (q.a[1] + d * q.a[2]), q.b[0] + d * (q.b[1] + d * q.b[2])]; };
 
 /** Razbij putanju na glatke lukove. Svaki spoj je skok ili udarac. */
-export function arcs(pts, unit) {
-  const n = pts.length, sigma = 2.4 * unit, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0), fits = {};
+export function arcs(pts, unit, sigmaMul = 1.3, breakCost = BREAK_COST) {
+  const n = pts.length, sigma = sigmaMul * unit, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0), fits = {};
   best[0] = 0;
   for (let j = 3; j <= n; j++) {
     for (let i = Math.max(0, j - 40); i <= j - 3; i++) {
@@ -58,7 +59,7 @@ export function arcs(pts, unit) {
       const seg = pts.slice(i, j), q = quadratic(seg, seg[0].t);
       if (!q) continue;
       const sse = seg.reduce((s, p) => { const [x, y] = evalQ(q, p.t); return s + Math.min(25, ((x - p.x) ** 2 + (y - p.y) ** 2) / sigma ** 2); }, 0);
-      const c = best[i] + sse + BREAK_COST;
+      const c = best[i] + sse + breakCost;
       if (c < best[j]) { best[j] = c; from[j] = i; fits[j] = q; }
     }
   }
@@ -94,7 +95,7 @@ function unbroken(pts, t) {
   return cut < 0 ? pts : pts.slice(0, cut);
 }
 
-function testBounce(cam, a, b, j, sigma) {
+function testBounce(cam, a, b, j, sigma, fitLimit = FIT_LIMIT) {
   const p = onPlane(cam, [j.x, j.y], BALL_R);
   if (!onTable(p)) return null;
   const anchor = { t: j.t, p };
@@ -110,7 +111,7 @@ function testBounce(cam, a, b, j, sigma) {
       after = fitFlight(cam, pb, anchor, { sigma });
       before = after && fitFlight(cam, pa, anchor, { sigma, prior: through(after.v, 1.1) });
     }
-    if (!before || !after || before.err > FIT_LIMIT || after.err > FIT_LIMIT) return null;
+    if (!before || !after || before.err > fitLimit || after.err > fitLimit) return null;
     if (before.v[2] > -0.3 || after.v[2] < 0.3) return null;
     if (before.v[0] * after.v[0] < 0 || Math.abs(before.v[0]) < 0.4) return null;
     if (norm(before.v) > MAX_SPEED || after.v[2] > -before.v[2] * 1.6 + 0.8) return null;
@@ -127,14 +128,15 @@ function testBounce(cam, a, b, j, sigma) {
 }
 
 /** Svi skokovi i udarci u putanji. */
-export function findEvents(track, cam, unit) {
+export function findEvents(track, cam, unit, opts = {}) {
   const events = [];
+  const sigma = (opts.sigmaMul ?? 1.3) * unit, fitLimit = opts.fitLimit ?? FIT_LIMIT;
   for (const c of chunks(track)) {
-    const s = arcs(c, unit);
+    const s = arcs(c, unit, opts.sigmaMul ?? 1.3, opts.breakCost ?? BREAK_COST);
     for (let i = 0; i + 1 < s.length; i++) {
       const j = join(s[i], s[i + 1]);
       const low = [s[i].pts[s[i].pts.length - 1], s[i + 1].pts[0]].reduce((p, q) => (q.y > p.y ? q : p));
-      const b = testBounce(cam, s[i], s[i + 1], j, 2.4 * unit) ?? (low.y > j.y ? testBounce(cam, s[i], s[i + 1], low, 2.4 * unit) : null);
+      const b = testBounce(cam, s[i], s[i + 1], j, sigma, fitLimit) ?? (low.y > j.y ? testBounce(cam, s[i], s[i + 1], low, sigma, fitLimit) : null);
       if (b) { events.push(b); continue; }
       const xs = [s[i], s[i + 1]].map(k => k.pts.map(p => alongTable(cam, [p.x, p.y])).filter(v => v !== null));
       if (xs.some(v => v.length < 2)) continue;
@@ -243,7 +245,9 @@ export function ballPixel(track, t, gap = 0.25) {
 export function analyse(raw, cam, unit, fps) {
   const track = clean(raw, unit, fps);
   if (!cam) return { track, events: [], rallies: [], landings: [], stats: null };
-  const events = findEvents(track, cam, unit), rallies = findRallies(events), land = landings(rallies);
+  let events = findEvents(track, cam, unit);
+  if (!events.some(e => e.kind === 'bounce')) events = findEvents(track, cam, unit, LOOSE);
+  const rallies = findRallies(events), land = landings(rallies);
   const shots = rallies.flatMap(r => r.shots), speeds = k => shots.filter(s => s.side === k && s.kmh).map(s => s.kmh);
   const player = k => {
     const v = speeds(k), l = land.filter(q => q.side === k), c = shots.filter(s => s.side === k && s.clearance !== null).map(s => s.clearance);
