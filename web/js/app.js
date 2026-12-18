@@ -182,7 +182,7 @@ function drawLive(canvas, f, trail, info) {
     g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.roundRect(x0, y0, w, h, r); g.stroke();
   }
   // trag loptice: zadnje 2 s, glatka kriva + tackice
-  const t = f.t, pts = trail.filter(q => q && t - q.t <= 2.0);
+  const t = f.t, pts = trail.filter(q => q && t - q.t <= 0.35);
   if (pts.length > 1) {
     g.strokeStyle = 'rgb(134 200 255 / 0.45)'; g.lineWidth = 1.2;
     let [px, py] = at(pts[0].x, pts[0].y); g.beginPath(); g.moveTo(px, py);

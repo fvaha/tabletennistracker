@@ -76,8 +76,8 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     // traka: samo prave detekcije iz pracenja (isto kao sto si video uzivo), bez interpolacije
     for (const q of dets) {
       const age = t - q.t;
-      if (age < 0 || age > 0.32) continue;
-      g.globalAlpha = 0.1 + 0.4 * (1 - age / 0.32);
+      if (age < 0 || age > 0.15) continue;
+      g.globalAlpha = 0.15 + 0.55 * (1 - age / 0.15);
       g.fillStyle = '#86c8ff';
       g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.0, R * 0.16 * (1 - age / 0.32)), 0, 7); g.fill();
     }
