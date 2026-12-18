@@ -51,9 +51,22 @@ export function drawAnnotated(g, W, H, t, src, opts) {
 
   if (layers.bats && data.bats?.length) {
     const q = at(data.bats, t);
+    const trail = [];
+    for (const s of data.bats) { if (t - s.t >= 0 && t - s.t <= 0.4) for (const b of s.list) trail.push({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, t: s.t }); }
+    const pq = at(data.people ?? [], t);
     if (q?.list) for (const b of q.list) {
-      g.strokeStyle = SIDE[b.side] ?? '#f3eee5'; g.lineWidth = 2.2;
-      g.strokeRect(X(b.x0), Y(b.y0), (b.x1 - b.x0) * kx, (b.y1 - b.y0) * ky);
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      const w = (b.x1 - b.x0) * kx, h = (b.y1 - b.y0) * ky;
+      let side = null, hx = null, hy = null, bd = 1e9;
+      if (pq?.list) for (const p of pq.list) for (const i of [15, 16]) { const a = p.pts[i]; if (a.v > 0.5) { const d = Math.hypot(X(a.x) - X(cx), Y(a.y) - Y(cy)); if (d < bd) { bd = d; side = p.side; hx = X(a.x); hy = Y(a.y); } } }
+      const col = SIDE[side ?? 0] ?? '#f3eee5';
+      g.fillStyle = col;
+      for (const tr of trail) { if (Math.hypot(tr.x - cx, tr.y - cy) > w * 0.8 + 12) continue; const age = (t - tr.t) / 0.4; g.globalAlpha = 0.25 * (1 - age); g.beginPath(); g.arc(X(tr.x), Y(tr.y), 2.5, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+      if (hx != null) { g.strokeStyle = col; g.globalAlpha = 0.55; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(X(cx), Y(cy)); g.stroke(); g.globalAlpha = 1; }
+      const r = Math.min(w, h) * 0.32;
+      g.fillStyle = col; g.globalAlpha = 0.18; g.beginPath(); g.roundRect(X(b.x0), Y(b.y0), w, h, r); g.fill();
+      g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.roundRect(X(b.x0), Y(b.y0), w, h, r); g.stroke();
     }
   }
 

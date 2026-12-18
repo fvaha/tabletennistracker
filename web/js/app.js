@@ -170,8 +170,17 @@ function drawLive(canvas, f, trail, info) {
     for (const [i, j] of BONES) L(i, j, 5, 0.2);
     for (const [i, j] of BONES) L(i, j, 1.6, 0.85);
   }
-  // reketi
-  for (const b of f._held.bats) { const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1); g.strokeStyle = SIDE[b.side] ?? '#8be9fd'; g.lineWidth = 2.2; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+  // reketi: zaobljeno telo + drska do sake + kratak trag
+  for (const b of f._held.bats) {
+    const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1);
+    const w = x1 - x0, h = y1 - y0, col = SIDE[b.side] ?? '#8be9fd';
+    let hx = null, hy = null, bd = 1e9;
+    for (const p of f._held.people) for (const i of [15, 16]) { const a = p.pts[i]; if (a.v > 0.5) { const d = Math.hypot(a.x - (b.x0 + b.x1) / 2, a.y - (b.y0 + b.y1) / 2); if (d < bd) { bd = d; hx = a.x; hy = a.y; } } }
+    if (hx != null) { g.strokeStyle = col; g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.moveTo(...at(hx, hy)); g.lineTo(x0 + w / 2, y0 + h / 2); g.stroke(); g.globalAlpha = 1; }
+    const r = Math.min(w, h) * 0.32;
+    g.fillStyle = col; g.globalAlpha = 0.18; g.beginPath(); g.roundRect(x0, y0, w, h, r); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.roundRect(x0, y0, w, h, r); g.stroke();
+  }
   // trag loptice: zadnje 2 s, glatka kriva + tackice
   const t = f.t, pts = trail.filter(q => q && t - q.t <= 2.0);
   if (pts.length > 1) {
