@@ -205,8 +205,9 @@ function batFinder(net, views) {
   };
 }
 
+/** Tela se traze u krupnim kadrovima oko svakog kraja stola (igraci su veci i lakse ih je naci). */
 function findPeople(net, views, src) {
-  const found = views.flatMap(v => net.detect(v.draw(src)).landmarks.map(m => m.map(p => { const [x, y] = v.toVideo(p.x * v.w, p.y * v.h); return { x, y, v: p.visibility ?? 1 }; })));
+  const found = views.flatMap(v => (net.detect(v.draw(src)).landmarks ?? []).map(m => m.map(p => { const [x, y] = v.toVideo(p.x * v.w, p.y * v.h); return { x, y, v: p.visibility ?? 1 }; })));
   return distinct(found, (a, b) => { const size = Math.hypot(a[11].x - a[23].x, a[11].y - a[23].y); return Math.hypot(a[23].x - b[23].x, a[23].y - b[23].y) < size * 0.5; }, 6);
 }
 
@@ -222,8 +223,8 @@ function changed(frame, back) {
  */
 export async function track(video, nets, { cam = null, from, to, every = null, batEvery = null, poseEvery = null, signal, onFrame = () => {} }) {
   const { area, game } = playArea(video, cam), { k, toVideo } = layout(area), read = reader();
-  // Na 60 fps uzimaj svaki kadar (gusca putanja = tacniji skokovi); za veci fps smanji.
-  const step = every || (video.fps > 61 ? Math.round(video.fps / 60) : 1);
+  // Model je ucen na ~30 fps, pa uzorkuj na 30 fps (na 60 fps -> svaki drugi kadar).
+  const step = every || Math.max(1, Math.round(video.fps / 30));
   const rate = video.fps / step;
   batEvery = batEvery ?? Math.max(3, Math.round(rate / 10));
   poseEvery = poseEvery ?? Math.max(2, Math.round(rate / 15));

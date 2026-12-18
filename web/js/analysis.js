@@ -35,8 +35,8 @@ export function fillGaps(track, fps) {
     const b = track[i + 1];
     if (!b) break;
     const gap = b.t - a.t;
-    if (gap > dt * 1.6 && gap <= Math.max(0.15, dt * 4.5)) {
-      const n = Math.min(5, Math.round(gap / dt));
+    if (gap > dt * 1.6 && gap <= Math.max(0.2, dt * 5.5)) {
+      const n = Math.min(6, Math.round(gap / dt));
       for (let k = 1; k < n; k++) {
         const f = k / n;
         out.push({ t: a.t + gap * f, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, s: 0 });
@@ -191,22 +191,25 @@ export function geometricBounces(track, cam) {
       let isMax = true;
       for (let k = -3; k <= 3; k++) if (k && c[i + k].y > q.y + 0.01) { isMax = false; break; }
       if (!isMax) continue;
-      if (!(q.y > c[i - 1].y + 1.0 && q.y > c[i + 1].y + 1.0)) continue;
+      // dozvoli ravan vrh (interpolisani kadar): susedi nisu iznad, a bar jedan je spustio bar 0.5 px
+      if (q.y < c[i - 1].y || q.y < c[i + 1].y) continue;
+      if (q.y - Math.min(c[i - 1].y, c[i + 1].y) < 0.5) continue;
+      if (events.length && q.t - events[events.length - 1].t < 0.15) continue;
       const p = onPlane(cam, [q.x, q.y], BALL_R);
       if (!onTable(p)) continue;
-      const beforePts = c.slice(Math.max(0, i - 4), i).filter(o => q.t - o.t <= 0.2);
-      const afterPts = c.slice(i + 1, i + 5).filter(o => o.t - q.t <= 0.2);
+      const beforePts = c.slice(Math.max(0, i - 5), i).filter(o => q.t - o.t <= 0.25);
+      const afterPts = c.slice(i + 1, i + 6).filter(o => o.t - q.t <= 0.25);
       if (beforePts.length < 2 || afterPts.length < 2) continue;
       const vb = groundVel(beforePts, cam), va = groundVel(afterPts, cam);
       if (!vb || !va) continue;
       const sy1 = (q.y - beforePts[0].y) / Math.max(0.01, q.t - beforePts[0].t);
       const sy2 = (afterPts[afterPts.length - 1].y - q.y) / Math.max(0.01, afterPts[afterPts.length - 1].t - q.t);
-      if (sy1 < 25 || sy2 > -25) continue;
-      if (vb[0] * va[0] < -0.25) continue;
+      if (sy1 < 5 || sy2 > -5) continue;
+      if (vb[0] * va[0] < -3) continue;
       const hb = Math.hypot(vb[0], vb[1]), ha = Math.hypot(va[0], va[1]);
-      if (hb > 30 || ha > 30 || Math.max(hb, ha) < 0.3) continue;
+      if (hb > 35 || ha > 35 || Math.max(hb, ha) < 0.25) continue;
       const vzB = fitVz(cam, p, vb, q.t, beforePts, -1), vzA = fitVz(cam, p, va, q.t, afterPts, 1);
-      if (!vzB || !vzA || vzB.err > 45 || vzA.err > 45) continue;
+      if (!vzB || !vzA || vzB.err > 200 || vzA.err > 200) continue;
       const vb3 = [vb[0], vb[1], vzB.vz], va3 = [va[0], va[1], vzA.vz];
       const dir = Math.sign(vb[0]) || Math.sign(va[0]) || 1;
       const wrap = (v, err) => ({ v, spin: 0, err, at: u => fly(p, v, u - q.t, 0) });

@@ -138,6 +138,6 @@ export async function loadPose() {
   const base = MP_BASE;
   const { FilesetResolver, PoseLandmarker } = await import(`${base}/vision_bundle.mjs`);
   const files = await FilesetResolver.forVisionTasks(`${base}/wasm`);
-  const make = delegate => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: POSE_MODEL, delegate }, runningMode: 'IMAGE', numPoses: 5, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4 });
+  const make = delegate => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: POSE_MODEL, delegate }, runningMode: 'IMAGE', numPoses: 5, minPoseDetectionConfidence: 0.3, minPosePresenceConfidence: 0.3 });
   try { return await make('GPU'); } catch { return make('CPU'); }
 }

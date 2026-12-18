@@ -36,12 +36,16 @@ function fromEnd(cam, pts, side) {
 /** Zadrzi samo igrace: ne sudije, publiku ni odraze. */
 export function choosePlayers(people, cam) {
   if (!cam) return people.slice(0, 4).map(p => ({ side: null, pts: p }));
-  const ok = people.map(p => ({ pts: p, at: standing(cam, p) })).filter(({ pts, at }) => {
+  const items = people.map(pts => {
+    const at = standing(cam, pts);
     const hip = [(pts[23].x + pts[24].x) / 2, (pts[23].y + pts[24].y) / 2], g = onPlane(cam, hip, 0.2);
     const q = at || g;
-    return q && q[1] > -1.8 && q[1] < WIDTH + 1.8 && q[0] > -5 && q[0] < LENGTH + 5 && Math.abs(q[0] - LENGTH / 2) > 0.55;
-  }).map(({ pts }) => { const d = [0, 1].map(k => fromEnd(cam, pts, k)), side = d[0] < d[1] ? 0 : 1; return { pts, side, d: d[side] }; });
-  return [0, 1].flatMap(s => ok.filter(p => p.side === s).sort((a, b) => a.d - b.d).slice(0, 2)).map(({ pts, side }) => ({ pts, side }));
+    // Ako se pozicija ne moze izracunati, svejedno zadrzi osobu; ako je jasno daleko, otpisi je.
+    if (q && (q[1] < -2.5 || q[1] > WIDTH + 2.5 || q[0] < -6 || q[0] > LENGTH +6)) return null;
+    const d = [0, 1].map(k => fromEnd(cam, pts, k)), side = d[0] < d[1] ? 0 : 1;
+    return { pts, side, d: d[side] };
+  }).filter(Boolean);
+  return [0, 1].flatMap(s => items.filter(p => p.side === s).sort((a, b) => a.d - b.d).slice(0, 2)).map(({ pts, side }) => ({ pts, side }));
 }
 
 /** Reket pripada ruci: otpadaju okviri koji nisu blizu zgloba nijednog igraca. */
