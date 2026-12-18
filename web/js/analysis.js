@@ -26,6 +26,26 @@ export function clean(track, unit, fps) {
   return track.filter((_, i) => keep.has(i));
 }
 
+/** Popuni kratke praznine u putanji (do ~4 kadra) linearnom interpolacijom. */
+export function fillGaps(track, fps) {
+  if (track.length < 2) return track;
+  const dt = 1 / Math.max(1, fps || 30), out = [];
+  for (let i = 0; i < track.length; i++) {
+    const a = track[i]; out.push(a);
+    const b = track[i + 1];
+    if (!b) break;
+    const gap = b.t - a.t;
+    if (gap > dt * 1.6 && gap <= Math.max(0.15, dt * 4.5)) {
+      const n = Math.min(5, Math.round(gap / dt));
+      for (let k = 1; k < n; k++) {
+        const f = k / n;
+        out.push({ t: a.t + gap * f, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, s: 0 });
+      }
+    }
+  }
+  return out;
+}
+
 export function chunks(track, gap = CHUNK_GAP) {
   const out = [];
   for (const p of track) {
@@ -312,7 +332,8 @@ export function ballPixel(track, t, gap = 0.25) {
 }
 
 export function analyse(raw, cam, unit, fps) {
-  const track = clean(raw, unit, fps);
+  let track = clean(raw, unit, fps);
+  track = fillGaps(track, fps);
   if (!cam) return { track, events: [], rallies: [], landings: [], stats: null };
   let events = findEvents(track, cam, unit);
   if (!events.some(e => e.kind === 'bounce')) events = findEvents(track, cam, unit, LOOSE);

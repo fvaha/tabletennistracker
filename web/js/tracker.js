@@ -220,9 +220,13 @@ function changed(frame, back) {
  * Prati klip.
  * nets: { ball, bat, pose } (bat i pose smeju biti null). onFrame dobija rezultate uzivo i napredak 0..1.
  */
-export async function track(video, nets, { cam = null, from, to, every = null, batEvery = 3, poseEvery = 2, signal, onFrame = () => {} }) {
+export async function track(video, nets, { cam = null, from, to, every = null, batEvery = null, poseEvery = null, signal, onFrame = () => {} }) {
   const { area, game } = playArea(video, cam), { k, toVideo } = layout(area), read = reader();
-  const step = every || Math.max(1, Math.round(video.fps / 30));
+  // Na 60 fps uzimaj svaki kadar (gusca putanja = tacniji skokovi); za veci fps smanji.
+  const step = every || (video.fps > 61 ? Math.round(video.fps / 60) : 1);
+  const rate = video.fps / step;
+  batEvery = batEvery ?? Math.max(3, Math.round(rate / 10));
+  poseEvery = poseEvery ?? Math.max(2, Math.round(rate / 15));
   const back = await background(video, area, from, to, read);
   const finder = new BallFinder(nets.ball, back);
   const out = { area, game, unit: 1 / k, fps: video.fps / step, from, to, ball: [], bats: [], people: [], frames: 0, moving: 0 };
