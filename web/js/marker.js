@@ -17,9 +17,9 @@ function nearestOnSeg(p, a, b) {
   t = Math.max(0, Math.min(1, t));
   return [a[0] + t * dx, a[1] + t * dy];
 }
-/** Drzi tacku unutar cetvorougla stola (ako je van, vrati najblizu tacku na ivici). */
+/** Vrati najblizu tacku na ivicu cetvorougla stola (tacka mreze klizi po linijama stola). */
 function clampToQuad(p, q) {
-  if (!q || q.length < 4 || insideQuad(p, q)) return p;
+  if (!q || q.length < 4) return p;
   let best = null, bd = Infinity;
   for (let i = 0; i < 4; i++) {
     const c = nearestOnSeg(p, q[i], q[(i + 1) % 4]), d = Math.hypot(c[0] - p[0], c[1] - p[1]);
@@ -164,37 +164,39 @@ export class Marker {
     g.translate(this.pan[0], this.pan[1]);
     g.scale(this.zoom, this.zoom);
     g.drawImage(this.image, 0, 0, w, h);
-    g.lineWidth = 2 / this.zoom; g.strokeStyle = 'rgb(242 178 27 / 0.85)';
+    g.lineWidth = 2.5 / this.zoom; g.strokeStyle = 'rgb(13 13 15 / 0.6)';
+    g.beginPath();
+    this.corners.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.closePath(); g.stroke();
+    g.lineWidth = 1.8 / this.zoom; g.strokeStyle = 'rgb(243 238 229 / 0.95)';
     g.beginPath();
     this.corners.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
     g.closePath(); g.stroke();
     if (this.net) {
       const a = this.net[0], b = this.net[1];
       g.lineCap = 'round';
-      g.strokeStyle = 'rgb(13 13 15 / 0.75)'; g.lineWidth = 6 / this.zoom;
+      g.strokeStyle = 'rgb(13 13 15 / 0.6)'; g.lineWidth = 5 / this.zoom;
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-      g.strokeStyle = '#4cc9f0'; g.lineWidth = 3 / this.zoom;
-      g.setLineDash([9 / this.zoom, 6 / this.zoom]);
+      g.strokeStyle = '#f3eee5'; g.lineWidth = 2 / this.zoom;
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-      g.setLineDash([]);
-      for (const q of this.net) { g.fillStyle = '#4cc9f0'; g.strokeStyle = '#0d0d0f'; g.lineWidth = 2 / this.zoom; g.beginPath(); g.arc(q[0], q[1], 5 / this.zoom, 0, 7); g.fill(); g.stroke(); }
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-      g.font = `700 ${Math.round(15 / this.zoom)}px system-ui, sans-serif`;
-      g.textAlign = 'center'; g.fillStyle = '#4cc9f0'; g.strokeStyle = 'rgb(13 13 15 / 0.85)'; g.lineWidth = 4 / this.zoom;
-      g.strokeText('MREZA', mx, my - 10 / this.zoom); g.fillText('MREZA', mx, my - 10 / this.zoom);
     }
     g.restore();
+    // uglovi: zuti prstenovi (kao donja tacka sa tamnim centrom)
     for (const p of this.corners) {
       const q = this.fromImage(p[0], p[1]);
       g.beginPath(); g.arc(q[0], q[1], DOT_R, 0, 7);
-      g.fillStyle = '#f2b21b'; g.fill();
-      g.lineWidth = 2; g.strokeStyle = '#17130a'; g.stroke();
+      g.fillStyle = 'rgb(13 13 15 / 0.55)'; g.fill();
+      g.lineWidth = 3.4; g.strokeStyle = '#f2b21b'; g.stroke();
+      g.beginPath(); g.arc(q[0], q[1], 2.2, 0, 7); g.fillStyle = '#f2b21b'; g.fill();
     }
+    // krajevi mreze: beli prstenovi sa malim krsticem
     for (const p of (this.netPts ?? [])) {
       const q = this.fromImage(p[0], p[1]);
-      g.beginPath(); g.arc(q[0], q[1], DOT_R, 0, 7);
-      g.fillStyle = '#4cc9f0'; g.fill();
-      g.lineWidth = 2; g.strokeStyle = '#0d0d0f'; g.stroke();
+      g.beginPath(); g.arc(q[0], q[1], DOT_R - 1, 0, 7);
+      g.fillStyle = 'rgb(13 13 15 / 0.6)'; g.fill();
+      g.lineWidth = 2.6; g.strokeStyle = '#f3eee5'; g.stroke();
+      g.beginPath(); g.moveTo(q[0] - 4, q[1]); g.lineTo(q[0] + 4, q[1]); g.moveTo(q[0], q[1] - 4); g.lineTo(q[0], q[1] + 4);
+      g.lineWidth = 1.8; g.strokeStyle = '#f3eee5'; g.stroke();
     }
   }
 }
