@@ -123,7 +123,7 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     g.fillStyle = INK; g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText(String(i + 1), x, y - 7);
   });
-  // Visina izmedju skokova; cela putanja od pocetka do sada.
+  // Visina izmedju skokova; samo kratak realtime trag (zmija) koji prati video, bez pamcenja cele putanje.
   const bounceTs = events.filter(e => e.kind === 'bounce').map(e => e.t).sort((a, b) => a - b);
   const heightAt = u => {
     if (!bounceTs.length) return 0.25;
@@ -134,28 +134,16 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     return 0.02 + Math.min(0.35, 0.12 + Math.abs(u - near) * 1.2);
   };
   const at3 = u => { const px = ballPixel(data.result.track, u); if (!px) return null; return onPlane(data.cam, [px.x, px.y], heightAt(u)); };
-  const path = [];
-  for (let u = data.from; u <= t + 1e-6; u += 1 / 90) { const p = at3(u); if (p) path.push({ p, u }); }
   g.lineCap = 'round';
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i];
-    if (norm(a.p.map((v, j) => v - b.p[j])) > 0.6) continue;
-    const age = t - b.u;
-    g.globalAlpha = age <= TAIL ? 0.9 : Math.max(0.16, 0.9 - (age - TAIL) * 0.5);
-    g.lineWidth = age <= TAIL ? 2.2 : 1.1;
-    g.strokeStyle = 'rgb(243 238 229 / 0.78)';
-    shape(g, cam, [a.p, b.p]); g.stroke();
-  }
-  // udarci: kratka vertikalna crta tamo gde je reket pogodio lopticu
-  for (const e of events) {
-    if (e.kind !== 'hit') continue;
-    const px = ballPixel(data.result.track, e.t);
-    if (!px) continue;
-    const top = onPlane(data.cam, [px.x, px.y], heightAt(e.t) + 0.06);
-    const base = onPlane(data.cam, [px.x, px.y], 0.01);
-    g.globalAlpha = e.t <= t ? 0.85 : 0.25;
-    g.strokeStyle = 'rgb(243 238 229 / 0.85)'; g.lineWidth = 2;
-    shape(g, cam, [base, top]); g.stroke();
+  const step = 1 / 90;
+  for (let u = t - TAIL; u < t; u += step) {
+    const a = at3(u), b = at3(u + step);
+    if (!a || !b || norm(a.map((v, j) => v - b[j])) > 0.6) continue;
+    const age = (t - u) / TAIL;
+    g.globalAlpha = Math.max(0, 1 - age) * 0.9;
+    g.lineWidth = 1.5 + 1.5 * (1 - age);
+    g.strokeStyle = 'rgb(243 238 229 / 0.85)';
+    shape(g, cam, [a, b]); g.stroke();
   }
   g.globalAlpha = 1;
   const now = at3(t);
