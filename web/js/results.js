@@ -73,28 +73,26 @@ export function drawAnnotated(g, W, H, t, src, opts) {
   if (layers.ball) {
     const R = Math.max(6, W / 160);
     const dets = data.raw?.ball ?? [];
+    // kratki rep (zmija): sitne tacke iza loptice
+    for (const q of dets) {
+      const age = t - q.t;
+      if (age < 0 || age > 0.2) continue;
+      const k = 1 - age / 0.2;
+      g.globalAlpha = 0.5 * k;
+      g.fillStyle = '#86c8ff';
+      g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1, R * 0.2 * k), 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
     // prsten tacno na izmerenoj poziciji loptice (najbliza detekcija u okviru 40 ms)
     let best = null, bd = 0.045;
     for (const q of dets) { const d = Math.abs(q.t - t); if (d < bd) { bd = d; best = q; } }
     if (best) {
       const bx = X(best.x), by = Y(best.y);
-      g.fillStyle = '#86c8ff'; g.beginPath(); g.arc(bx, by, Math.max(2, R * 0.22), 0, 7); g.fill();
+      g.fillStyle = '#86c8ff'; g.beginPath(); g.arc(bx, by, Math.max(2.2, R * 0.26), 0, 7); g.fill();
       g.strokeStyle = '#86c8ff'; g.lineWidth = Math.max(2, R * 0.28);
       g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
       g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
       g.beginPath(); g.arc(bx, by, R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();
-      // brzina aktivnog udarca pored loptice
-      if (layers.speeds) {
-        let act = null;
-        for (const r of res.rallies) for (const sh of r.shots) if (sh.kmh && sh.t <= t + 0.03 && sh.t >= t - 2.5) act = sh;
-        if (act) {
-          const label = `${Math.round(act.kmh)} km/h`;
-          g.font = `700 ${Math.max(12, R * 1.15)}px system-ui, sans-serif`; g.textAlign = 'left';
-          const tw = g.measureText(label).width + 10, lx = bx + R * 1.6, ly = by - R * 1.6;
-          g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(lx - 4, ly - R * 1.1, tw, R * 1.5, 6); g.fill();
-          g.fillStyle = '#f2b21b'; g.fillText(label, lx + 1, ly);
-        }
-      }
     }
   }
 
@@ -113,16 +111,20 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       if (!s.kmh) continue;
       const b = s.bounces?.[0];
       const atHit = s.seenHit && s.hx != null && s.hy != null;
-      const tt = atHit ? s.t : (b ? b.t : s.t), ax = atHit ? s.hx : (b ? b.x : null), ay = atHit ? s.hy : (b ? b.y : null);
-      if (ax == null) continue;
+      const tt = atHit ? s.t : (b ? b.t : s.t);
       const age = t - tt;
-      if (age < -0.05 || age > 0.9) continue;
-      const a = Math.max(0, 1 - age / 0.9);
+      if (age < -0.05 || age > 1.2) continue;
+      const a = Math.max(0, 1 - age / 1.2);
       g.globalAlpha = a;
-      const label = `${Math.round(s.kmh)} km/h`, px = X(ax), py = Y(ay) - 18;
+      // uz reket (kutija za tu stranu u tom trenutku), inace uz mesto udarca
+      let bx = atHit ? s.hx : (b ? b.x : null), by = atHit ? s.hy : (b ? b.y : null);
+      const bq = at(data.bats ?? [], tt);
+      if (bq?.list) { const rb = bq.list.find(q => q.side === s.side); if (rb) { bx = (rb.x0 + rb.x1) / 2; by = rb.y0; } }
+      if (bx == null) continue;
+      const label = `${Math.round(s.kmh)} km/h`, px = X(bx), py = Y(by) - 14;
       g.font = '700 15px system-ui, sans-serif'; g.textAlign = 'center';
       const w = g.measureText(label).width + 14;
-      g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();
+      g.fillStyle = 'rgb(12 11 10 / 0.82)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();
       g.fillStyle = SIDE[s.side]; g.fillText(label, px, py);
       g.globalAlpha = 1;
     }
@@ -137,8 +139,6 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       if (!(u >= sx && u <= sx + sw && v >= sy && v <= sy + sh)) return;
       const px = X(u), py = Y(v), col = SIDE[e.dir > 0 ? 0 : 1], age = t - e.t;
       g.globalAlpha = 0.95;
-      g.strokeStyle = col; g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(px - 11, py); g.lineTo(px + 11, py); g.moveTo(px, py - 11); g.lineTo(px, py + 11); g.stroke();
       g.fillStyle = col; g.strokeStyle = '#0c0b0a'; g.lineWidth = 2;
       g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#0c0b0a'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
