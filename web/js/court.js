@@ -109,8 +109,15 @@ export function drawReplay(canvas, data, t, turn, tilt) {
   }
   g.globalAlpha = 1;
   drawNet(g, cam);
-  // 3D tacka: pikselska putanja loptice podignuta na glatku visinu (0 na skokovima, luk izmedju njih).
-  // Tako nema skokova/eksplozija iz fitova, a loptica prati stvarnu putanju iz snimka.
+  // Mesta doskoka kao trajne tacke sa brojem.
+  data.result.landings.forEach((p, i) => {
+    const [x, y] = project(cam, [p.x, p.y, 0.02]);
+    g.fillStyle = SIDE[p.side]; g.strokeStyle = '#0c0b0a'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = INK; g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(String(i + 1), x, y - 7);
+  });
+  // Visina izmedju skokova; cela putanja od pocetka do sada.
   const bounceTs = events.filter(e => e.kind === 'bounce').map(e => e.t).sort((a, b) => a - b);
   const heightAt = u => {
     if (!bounceTs.length) return 0.25;
@@ -120,19 +127,29 @@ export function drawReplay(canvas, data, t, turn, tilt) {
     const near = isFinite(lo) ? lo : hi;
     return 0.02 + Math.min(0.35, 0.12 + Math.abs(u - near) * 1.2);
   };
-  const at3 = u => {
-    const px = ballPixel(data.result.track, u);
-    if (!px) return null;
-    return onPlane(data.cam, [px.x, px.y], heightAt(u));
-  };
+  const at3 = u => { const px = ballPixel(data.result.track, u); if (!px) return null; return onPlane(data.cam, [px.x, px.y], heightAt(u)); };
   const path = [];
-  for (let u = t - TAIL; u <= t + 1e-6; u += 1 / 90) path.push({ p: at3(u), age: (t - u) / TAIL });
-  g.lineCap = 'round'; g.strokeStyle = SIDE[0];
+  for (let u = data.from; u <= t + 1e-6; u += 1 / 90) { const p = at3(u); if (p) path.push({ p, u }); }
+  g.lineCap = 'round';
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i];
-    if (!a.p || !b.p || norm(a.p.map((v, j) => v - b.p[j])) > 0.6) continue;
-    g.globalAlpha = Math.max(0, 1 - b.age) ** 1.3; g.lineWidth = 1 + 4 * (1 - b.age);
+    if (norm(a.p.map((v, j) => v - b.p[j])) > 0.6) continue;
+    const age = t - b.u;
+    g.globalAlpha = age <= TAIL ? 0.9 : Math.max(0.16, 0.9 - (age - TAIL) * 0.5);
+    g.lineWidth = age <= TAIL ? 2.2 : 1.1;
+    g.strokeStyle = SIDE[0];
     shape(g, cam, [a.p, b.p]); g.stroke();
+  }
+  // udarci: kratka vertikalna crta tamo gde je reket pogodio lopticu
+  for (const e of events) {
+    if (e.kind !== 'hit') continue;
+    const px = ballPixel(data.result.track, e.t);
+    if (!px) continue;
+    const top = onPlane(data.cam, [px.x, px.y], heightAt(e.t) + 0.06);
+    const base = onPlane(data.cam, [px.x, px.y], 0.01);
+    g.globalAlpha = e.t <= t ? 0.85 : 0.25;
+    g.strokeStyle = SIDE[e.side ?? 0]; g.lineWidth = 2;
+    shape(g, cam, [base, top]); g.stroke();
   }
   g.globalAlpha = 1;
   const now = at3(t);

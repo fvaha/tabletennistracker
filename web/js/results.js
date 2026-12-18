@@ -6,7 +6,7 @@ import { SIDE } from './court.js';
 
 const $ = id => document.getElementById(id);
 const SPEEDS = [1, 0.5, 0.25];
-const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const stat = (name, value, unit = '') => el('div', {}, el('dt', { textContent: name }), el('dd', {}, value, ...(unit ? [el('small', { textContent: ` ${unit}` })] : [])));
 
@@ -44,10 +44,8 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     if (q?.list) for (const p of q.list) {
       const col = SIDE[p.side] ?? '#f3eee5';
       const L = (i, j, w, a) => { const A = p.pts[i], B = p.pts[j]; if (A.v > 0.5 && B.v > 0.5) { g.strokeStyle = col; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(X(A.x), Y(A.y)); g.lineTo(X(B.x), Y(B.y)); g.stroke(); g.globalAlpha = 1; } };
-      for (const [i, j] of BONES) L(i, j, 9, 0.28);
-      for (const [i, j] of BONES) L(i, j, 3, 0.85);
-      const h = p.pts[0];
-      if (h.v > 0.5) { g.fillStyle = col; g.beginPath(); g.arc(X(h.x), Y(h.y), 9, 0, 7); g.fill(); }
+      for (const [i, j] of BONES) L(i, j, 5, 0.2);
+      for (const [i, j] of BONES) L(i, j, 1.6, 0.85);
     }
   }
 
@@ -66,9 +64,9 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     for (const q of dets) {
       const age = t - q.t;
       if (age < 0 || age > 0.32) continue;
-      g.globalAlpha = 0.08 + 0.34 * (1 - age / 0.32);
+      g.globalAlpha = 0.1 + 0.4 * (1 - age / 0.32);
       g.fillStyle = '#86c8ff';
-      g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.2, R * 0.24 * (1 - age / 0.32)), 0, 7); g.fill();
+      g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.0, R * 0.16 * (1 - age / 0.32)), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
     // prsten tacno na izmerenoj poziciji loptice (najbliza detekcija u okviru 40 ms)
@@ -122,6 +120,31 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(px - w / 2, py - 16, w, 22, 8); g.fill();
       g.fillStyle = SIDE[s.side]; g.fillText(label, px, py);
       g.globalAlpha = 1;
+    }
+  }
+
+  // mesta doskoka (gde je loptica udarila sto) + brojac udaraca
+  if (cam && layers.speeds && res.landings) {
+    res.landings.forEach((p, i) => {
+      if (p.t > t + 0.02) return;
+      const [u, v] = project(cam, [p.x, p.y, 0.02]);
+      if (!(u >= sx && u <= sx + sw && v >= sy && v <= sy + sh)) return;
+      const px = X(u), py = Y(v);
+      g.globalAlpha = 0.95;
+      g.fillStyle = SIDE[p.side]; g.strokeStyle = '#0c0b0a'; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py, 5.5, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#0c0b0a'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(String(i + 1), px, py + 4);
+      g.globalAlpha = 1;
+    });
+    const hits = res.events.filter(e => e.kind === 'hit' && e.t <= t + 0.02).length;
+    const tot = res.events.filter(e => e.kind === 'hit').length;
+    if (tot) {
+      const label = `${hits}/${tot} udaraca`;
+      g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'left';
+      const tw = g.measureText(label).width + 16;
+      g.fillStyle = 'rgb(12 11 10 / 0.78)'; g.beginPath(); g.roundRect(12, 12, tw, 28, 8); g.fill();
+      g.fillStyle = '#f3eee5'; g.fillText(label, 20, 31);
     }
   }
 }

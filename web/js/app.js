@@ -10,7 +10,7 @@ import { SIDE } from './court.js';
 import { LiveTracker } from './live.js';
 
 const $ = id => document.getElementById(id);
-const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
 const LENGTHS = [5, 10, 20, 40];
 
 const state = {
@@ -167,17 +167,15 @@ function drawLive(canvas, f, trail, info) {
     const col = SIDE[p.side] ?? '#8be9fd';
     const L = (i, j, w, a) => { const A = p.pts[i], B = p.pts[j]; if (A.v > 0.5 && B.v > 0.5) { g.strokeStyle = col; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(...at(A.x, A.y)); g.lineTo(...at(B.x, B.y)); g.stroke(); g.globalAlpha = 1; } };
     g.lineCap = 'round'; g.lineJoin = 'round';
-    for (const [i, j] of BONES) L(i, j, 8, 0.28);
-    for (const [i, j] of BONES) L(i, j, 2.6, 0.85);
-    const h = p.pts[0];
-    if (h.v > 0.5) { g.fillStyle = col; g.beginPath(); g.arc(...at(h.x, h.y), 8, 0, 7); g.fill(); }
+    for (const [i, j] of BONES) L(i, j, 5, 0.2);
+    for (const [i, j] of BONES) L(i, j, 1.6, 0.85);
   }
   // reketi
   for (const b of f._held.bats) { const [x0, y0] = at(b.x0, b.y0), [x1, y1] = at(b.x1, b.y1); g.strokeStyle = SIDE[b.side] ?? '#8be9fd'; g.lineWidth = 2.2; g.strokeRect(x0, y0, x1 - x0, y1 - y0); }
   // trag loptice: zadnje 2 s, glatka kriva + tackice
   const t = f.t, pts = trail.filter(q => q && t - q.t <= 2.0);
   if (pts.length > 1) {
-    g.strokeStyle = 'rgb(134 200 255 / 0.95)'; g.lineWidth = 3.2;
+    g.strokeStyle = 'rgb(134 200 255 / 0.45)'; g.lineWidth = 1.2;
     let [px, py] = at(pts[0].x, pts[0].y); g.beginPath(); g.moveTo(px, py);
     for (let i = 1; i < pts.length - 1; i++) {
       const [x1, y1] = at(pts[i].x, pts[i].y), [x2, y2] = at(pts[i + 1].x, pts[i + 1].y);
@@ -185,7 +183,7 @@ function drawLive(canvas, f, trail, info) {
     }
     const [lx, ly] = at(pts[pts.length - 1].x, pts[pts.length - 1].y); g.lineTo(lx, ly); g.stroke();
     g.fillStyle = '#86c8ff';
-    for (let i = 0; i < pts.length; i += 6) { const [x, y] = at(pts[i].x, pts[i].y); g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+    for (let i = 0; i < pts.length; i += 3) { const [x, y] = at(pts[i].x, pts[i].y); g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill(); }
   }
   // trenutna loptica: prsten kao u rezultatu
   if (f.ball) {
