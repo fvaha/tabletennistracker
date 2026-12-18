@@ -191,8 +191,6 @@ function drawLive(canvas, f, trail, info) {
       g.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
     }
     const [lx, ly] = at(pts[pts.length - 1].x, pts[pts.length - 1].y); g.lineTo(lx, ly); g.stroke();
-    g.fillStyle = '#86c8ff';
-    for (let i = 0; i < pts.length; i += 3) { const [x, y] = at(pts[i].x, pts[i].y); g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill(); }
   }
   // trenutna loptica: prsten kao u rezultatu
   if (f.ball) {

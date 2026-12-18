@@ -73,20 +73,12 @@ export function drawAnnotated(g, W, H, t, src, opts) {
   if (layers.ball) {
     const R = Math.max(6, W / 160);
     const dets = data.raw?.ball ?? [];
-    // traka: samo prave detekcije iz pracenja (isto kao sto si video uzivo), bez interpolacije
-    for (const q of dets) {
-      const age = t - q.t;
-      if (age < 0 || age > 0.15) continue;
-      g.globalAlpha = 0.15 + 0.55 * (1 - age / 0.15);
-      g.fillStyle = '#86c8ff';
-      g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.0, R * 0.16 * (1 - age / 0.32)), 0, 7); g.fill();
-    }
-    g.globalAlpha = 1;
     // prsten tacno na izmerenoj poziciji loptice (najbliza detekcija u okviru 40 ms)
     let best = null, bd = 0.045;
     for (const q of dets) { const d = Math.abs(q.t - t); if (d < bd) { bd = d; best = q; } }
     if (best) {
       const bx = X(best.x), by = Y(best.y);
+      g.fillStyle = '#86c8ff'; g.beginPath(); g.arc(bx, by, Math.max(2, R * 0.22), 0, 7); g.fill();
       g.strokeStyle = '#86c8ff'; g.lineWidth = Math.max(2, R * 0.28);
       g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
       g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
