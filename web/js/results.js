@@ -136,18 +136,22 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     }
   }
 
-  // mesta doskoka (gde je loptica udarila sto) + brojac udaraca
-  if (cam && layers.speeds && res.landings) {
-    res.landings.forEach((p, i) => {
-      if (p.t > t + 0.02) return;
-      const [u, v] = project(cam, [p.x, p.y, 0.02]);
+  // mesta doskoka (svaki skok na stolu) + brojac udaraca, kao Challenge prikaz
+  if (cam && layers.speeds && res.events) {
+    const bounces = res.events.filter(e => e.kind === 'bounce');
+    bounces.forEach((e, i) => {
+      if (e.t > t + 0.02) return;
+      const [u, v] = project(cam, [e.p[0], e.p[1], 0.02]);
       if (!(u >= sx && u <= sx + sw && v >= sy && v <= sy + sh)) return;
-      const px = X(u), py = Y(v);
+      const px = X(u), py = Y(v), col = SIDE[e.dir > 0 ? 0 : 1], age = t - e.t;
       g.globalAlpha = 0.95;
-      g.fillStyle = SIDE[p.side]; g.strokeStyle = '#0c0b0a'; g.lineWidth = 2;
-      g.beginPath(); g.arc(px, py, 5.5, 0, 7); g.fill(); g.stroke();
+      g.strokeStyle = col; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(px - 11, py); g.lineTo(px + 11, py); g.moveTo(px, py - 11); g.lineTo(px, py + 11); g.stroke();
+      g.fillStyle = col; g.strokeStyle = '#0c0b0a'; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py, 6, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#0c0b0a'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
       g.fillText(String(i + 1), px, py + 4);
+      if (age < 0.6) { g.globalAlpha = 1 - age / 0.6; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 7 + 30 * age, 0, 7); g.stroke(); }
       g.globalAlpha = 1;
     });
     const hits = res.events.filter(e => e.kind === 'hit' && e.t <= t + 0.02).length;

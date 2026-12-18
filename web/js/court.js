@@ -40,14 +40,19 @@ export function drawPlan(canvas, data, t) {
   line([0, WIDTH / 2], [LENGTH, WIDTH / 2]);
   g.globalAlpha = 1; g.lineWidth = 2.5; g.strokeStyle = INK;
   line([LENGTH / 2, -0.08], [LENGTH / 2, WIDTH + 0.08]);
-  for (const p of data.result.landings) {
-    const past = p.t <= t + 0.02, age = t - p.t, [u, v] = at(p.x, p.y);
-    g.globalAlpha = past ? 1 : 0.28;
-    g.fillStyle = SIDE[p.side];
+  const bounces = data.result.events.filter(e => e.kind === 'bounce');
+  bounces.forEach((e, i) => {
+    const past = e.t <= t + 0.02, age = t - e.t, [u, v] = at(e.p[0], e.p[1]);
+    g.globalAlpha = past ? 1 : 0.3;
+    g.fillStyle = SIDE[e.dir > 0 ? 0 : 1];
     g.strokeStyle = '#0c0b0a'; g.lineWidth = 2;
-    g.beginPath(); g.arc(u, v, 6, 0, 7); g.fill(); g.stroke();
-    if (past && age < 0.6) { g.globalAlpha = 1 - age / 0.6; g.strokeStyle = SIDE[p.side]; g.beginPath(); g.arc(u, v, 6 + 26 * age, 0, 7); g.stroke(); }
-  }
+    g.beginPath(); g.arc(u, v, 6.5, 0, 7); g.fill(); g.stroke();
+    if (past) {
+      g.fillStyle = '#0c0b0a'; g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(String(i + 1), u, v + 4);
+      if (age < 0.6) { g.globalAlpha = 1 - age / 0.6; g.strokeStyle = SIDE[e.dir > 0 ? 0 : 1]; g.beginPath(); g.arc(u, v, 6.5 + 26 * age, 0, 7); g.stroke(); }
+    }
+  });
   g.globalAlpha = 1;
 }
 
@@ -109,10 +114,11 @@ export function drawReplay(canvas, data, t, turn, tilt) {
   }
   g.globalAlpha = 1;
   drawNet(g, cam);
-  // Mesta doskoka kao trajne tacke sa brojem.
-  data.result.landings.forEach((p, i) => {
-    const [x, y] = project(cam, [p.x, p.y, 0.02]);
-    g.fillStyle = SIDE[p.side]; g.strokeStyle = '#0c0b0a'; g.lineWidth = 1.5;
+  // Mesta doskoka kao trajne tacke sa brojem (svaki skok na stolu).
+  const bounces = events.filter(e => e.kind === 'bounce');
+  bounces.forEach((e, i) => {
+    const [x, y] = project(cam, [e.p[0], e.p[1], 0.02]);
+    g.fillStyle = SIDE[e.dir > 0 ? 0 : 1]; g.strokeStyle = '#0c0b0a'; g.lineWidth = 1.5;
     g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke();
     g.fillStyle = INK; g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText(String(i + 1), x, y - 7);
