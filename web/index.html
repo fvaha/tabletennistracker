@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table tennis tracker</title>
+<meta name="description" content="Analiza stonog tenisa u browseru: loptica, igraci, reketi, poeni, brzina i mesta doskoka. Video ne napusta uredjaj.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+    <span>Table tennis tracker</span>
+  </div>
+  <nav class="tabs" aria-label="Rezim">
+    <button type="button" data-tab="clip" aria-pressed="true">Snimak</button>
+    <button type="button" data-tab="live" aria-pressed="false">Uzivo</button>
+  </nav>
+</header>
+
+<main>
+<section class="tab" data-tab="clip">
+
+  <div class="step start" data-step="start">
+    <div class="start-copy">
+      <h1>Prati svoju partiju stonog tenisa</h1>
+      <p class="sub">Ubaci snimak. Prati lopticu, sto, igrace i rekete, pa izvuce poene, brzinu udarca i mesta gde je loptica pala.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*" hidden>
+        <span class="drop-main">Izaberi snimak</span>
+        <span class="drop-note" id="drop-note">ili ga prevuci ovde. MP4 ili MOV sa telefona radi najbolje.</span>
+      </label>
+      <p class="private">Video ostaje na tvom uredjaju. Nista se ne salje na server.</p>
+      <p class="notice" id="device-note" role="status" hidden></p>
+    </div>
+    <div class="guide">
+      <section>
+        <h2>Snimi ovako</h2>
+        <ul>
+          <li><strong>Drzi telefon mirno.</strong> Nasloni ga ili koristi tronozac. Ne moze da prati partiju iz kamere koja se krece.</li>
+          <li><strong>Podigni sto vise.</strong> U visini glave ili iznad, sa strane ili iz ugla. Vise znaci bolje procene.</li>
+          <li><strong>Celi sto u kadru.</strong> Ostavi mesta i iza igraca na oba kraja.</li>
+          <li><strong>Normalna brzina, ne usporeno.</strong> 60 fps i dobro svetlo daju ostriju lopticu.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Dobro je znati</h2>
+        <ul>
+          <li><strong>Besplatno.</strong> Bez registracije.</li>
+          <li><strong>Prvo pokretanje skida modele,</strong> oko 50 MB, pa koristi wifi. Posle ostaju u browseru.</li>
+          <li><strong>Promasi ponekad.</strong> Loptica pred belom majicom ili jakim svetlom nestane na trenutak, a udarci sakriveni za igracem se popunjavaju najbolje sto moze.</li>
+          <li><strong>Radi na uredjaju,</strong> pa su noviji telefoni i racunari brzi.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="step mark" data-step="mark" hidden>
+    <div class="mark-intro">
+      <h2>Oznaci sto</h2>
+      <p class="side-text">Prevuci cetiri zute tacke na uglove plohe stola. Ako nesto krije ugao, stavi tacku gde bi bio. Sto je mali? Zumiraj sliku, pa je prevuci da se pomeris.</p>
+    </div>
+    <div class="mark-stage" id="mark-stage"></div>
+    <div class="mark-side">
+      <p class="verdict" id="verdict" role="status"></p>
+      <p class="notice" id="clip-note" role="status" hidden></p>
+      <div class="mark-tools">
+        <button type="button" class="pill glass sm" id="zoom" aria-pressed="false">Zumiraj</button>
+        <button type="button" class="pill glass sm" id="turn">Mreza ide na drugu stranu</button>
+        <button type="button" class="pill glass sm" id="reset">Ponovo</button>
+      </div>
+      <div class="options" id="track-options">
+        <div class="field">
+          <label for="from">Pocni od <output id="from-out">0.0 s</output></label>
+          <input type="range" id="from" min="0" max="1" step="0.1" value="0">
+        </div>
+        <fieldset class="field">
+          <legend>Prati koliko</legend>
+          <div class="seg" id="lengths"></div>
+        </fieldset>
+        <fieldset class="field checks">
+          <legend>Prati i</legend>
+          <label><input type="checkbox" id="with-players" checked> Igrace</label>
+          <label><input type="checkbox" id="with-bats" checked> Rekete</label>
+        </fieldset>
+      </div>
+      <div class="mark-go">
+        <button type="button" class="pill light" id="go">Prati</button>
+        <p class="side-text" id="estimate"></p>
+      </div>
+      <div class="mark-else">
+        <button type="button" class="text-button" id="skip-table">Sto nije u kadru</button>
+        <button type="button" class="text-button" data-again>Drugi snimak</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="step track" data-step="track" hidden>
+    <h2 id="track-title">Spremam</h2>
+    <canvas class="live" id="live" width="1024" height="576" aria-hidden="true"></canvas>
+    <div class="bar" role="progressbar" aria-label="Napredak" aria-valuemin="0" aria-valuemax="100" id="bar"><span></span></div>
+    <div class="tracking-row">
+      <p id="track-note" class="side-text"></p>
+      <button type="button" class="pill glass sm" id="stop">Zaustavi</button>
+    </div>
+  </div>
+
+  <div class="step result" data-step="result" hidden>
+    <div class="result-head">
+      <h2>Tvoja partija</h2>
+      <div class="result-tools">
+        <button type="button" class="pill light sm" id="save">Sacuvaj video</button>
+        <button type="button" class="pill glass sm" id="edit-table">Podesi sto</button>
+        <button type="button" class="pill glass sm" data-again>Novi snimak</button>
+      </div>
+    </div>
+    <p class="notice" id="result-note" role="status" hidden></p>
+    <div class="result-grid">
+      <div class="watch">
+        <div class="screen">
+          <video id="video" playsinline muted preload="auto"></video>
+          <canvas id="picture"></canvas>
+        </div>
+        <div class="controls">
+          <button type="button" class="play" id="play" aria-label="Pusti">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12-7.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+          </button>
+          <canvas id="timeline" class="timeline" role="slider" tabindex="0" aria-label="Mesto u snimku"></canvas>
+          <button type="button" class="speed" id="speed" aria-label="Brzina pustanja">1x</button>
+        </div>
+        <div class="layers" id="layers" role="group" aria-label="Sta prikazati">
+          <button type="button" data-layer="ball" aria-pressed="true">Loptica</button>
+          <button type="button" data-layer="players" aria-pressed="true">Igraci</button>
+          <button type="button" data-layer="bats" aria-pressed="true">Reketi</button>
+          <button type="button" data-layer="table" aria-pressed="true">Sto</button>
+          <button type="button" data-layer="speeds" aria-pressed="true">Brzine</button>
+          <button type="button" data-layer="close" aria-pressed="false">Krupni kadar</button>
+        </div>
+      </div>
+      <div class="numbers" id="numbers">
+        <dl class="tops" id="big"></dl>
+        <div class="court-box">
+          <div class="seg" id="court-tabs" role="group" aria-label="Prikaz stola">
+            <button type="button" data-view="replay" aria-pressed="true">3D ponavljanje</button>
+            <button type="button" data-view="plan" aria-pressed="false">Mesta doskoka</button>
+          </div>
+          <canvas id="court"></canvas>
+          <p class="court-note" id="court-note"></p>
+        </div>
+        <table class="players" id="players"></table>
+        <div id="rallies" class="rallies"></div>
+        <p class="fine">Brzine i mesta doskoka se racunaju iz jedne kamere, pa ih uzmi kao dobre procene.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step error" data-step="error" hidden>
+    <h2>Nije uspelo</h2>
+    <p class="side-text" id="error-text" role="alert"></p>
+    <button type="button" class="pill light" data-again>Izaberi drugi snimak</button>
+  </div>
+
+</section>
+
+<section class="tab" data-tab="live" hidden>
+  <div class="live-wrap">
+    <div class="live-head">
+      <h2>Uzivo pracenje</h2>
+      <p class="side-text">Okreni kameru ka stolu i prati lopticu u realnom vremenu. Za brzine i mesta doskoka oznaci uglove stola na snimku.</p>
+    </div>
+    <div class="live-stage" id="live-stage">
+      <video id="live-video" playsinline muted autoplay hidden></video>
+      <canvas id="live-canvas"></canvas>
+      <div class="live-status" id="live-status">Kamera je iskljucena.</div>
+    </div>
+    <div class="live-controls">
+      <button type="button" class="pill light" id="live-start">Ukljuci kameru</button>
+      <button type="button" class="pill glass" id="live-mark" hidden>Oznaci sto</button>
+      <button type="button" class="pill glass" id="live-stop" hidden>Zaustavi</button>
+      <span class="live-meta" id="live-meta"></span>
+    </div>
+    <div class="live-dialog" id="live-mark-dialog" hidden>
+      <h3>Oznaci uglove stola</h3>
+      <p class="side-text">Prevuci cetiri tacke na uglove plohe stola, pa potvrdi.</p>
+      <div class="mark-stage" id="live-mark-stage"></div>
+      <div class="mark-tools">
+        <button type="button" class="pill light sm" id="live-mark-ok">Gotovo</button>
+        <button type="button" class="pill glass sm" id="live-mark-cancel">Otkazi</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog class="saving" id="saving">
+  <h3>Cuva se video</h3>
+  <div class="bar" id="save-bar"><span></span></div>
+  <p class="side-text" id="save-note">Ne zatvaraj stranicu.</p>
+  <div class="mark-tools">
+    <a class="pill light" id="save-link" hidden download="table-tennis.webm">Preuzmi</a>
+    <button type="button" class="pill glass" id="save-close">Zatvori</button>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <p>Modeli za lopticu i reket: <a href="https://github.com/OrcustD/RacketVision" target="_blank" rel="noopener">RacketVision</a> (MIT). Pracenje tela: <a href="https://ai.google.dev/edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a> (Apache 2.0). Video: <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a> (MPL 2.0).</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

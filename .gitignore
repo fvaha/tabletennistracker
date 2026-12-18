@@ -23,3 +23,5 @@ ios/Pods/
 **/*.xcarchive/
 **/*.mlmodel
 **/*.mlpackage
+web/models/
+web/.tmp-*
