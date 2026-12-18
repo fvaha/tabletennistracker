@@ -42,6 +42,8 @@ export class Marker {
     this.corners = null;
     this.net = null;
     this.netPts = null;   // dve tacke mreze koje korisnik moze da prevuce
+    this.netTouched = false;
+    this.active = null;   // tacka koju pomeraju strelice
     this.image = null;
     this.zoom = 1;
     this.pan = [0, 0];
@@ -61,7 +63,7 @@ export class Marker {
       this.corners.forEach((q, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = { type: 'corner', i }; } });
       (this.netPts ?? []).forEach((q, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = { type: 'net', i }; } });
       c.setPointerCapture(e.pointerId);
-      if (best) { this.drag = best; this.move(e); return; }
+      if (best) { this.drag = best; this.active = best; this.move(e); return; }
       if (this.zoom > 1) {
         this.drag = -2;
         this.panStart = [e.clientX, e.clientY, ...this.pan];
@@ -78,9 +80,37 @@ export class Marker {
     const end = () => { if (this.drag && this.drag.type) this.onChange(this.corners, this.valid(), this.netPts); this.drag = -1; };
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
+    c.tabIndex = 0;
+    c.addEventListener('keydown', e => {
+      const k = e.key;
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return;
+      e.preventDefault();
+      const s = e.shiftKey ? 10 : 1;
+      this.nudge(k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0);
+    });
   }
 
   fitScale() { const r = this.canvas.getBoundingClientRect(); return this.image ? this.image.width / r.width : 1; }
+
+  /** Sredina dveju kratkih ivica stola: tu stoji mreza. */
+  netMidpoints() {
+    const c = this.corners;
+    if (!c) return null;
+    return [[(c[0][0] + c[3][0]) / 2, (c[0][1] + c[3][1]) / 2], [(c[1][0] + c[2][0]) / 2, (c[1][1] + c[2][1]) / 2]];
+  }
+
+  /** Pomeri aktivnu tacku za dx,dy piksela slike (strelice na tastaturi). */
+  nudge(dx, dy) {
+    if (!this.active || !this.image) return;
+    const target = this.active.type === 'net' ? this.netPts?.[this.active.i] : this.corners[this.active.i];
+    if (!target) return;
+    let x = Math.max(0, Math.min(this.image.width, target[0] + dx));
+    let y = Math.max(0, Math.min(this.image.height, target[1] + dy));
+    if (this.active.type === 'net') { [x, y] = clampToQuad([x, y], this.corners); this.netTouched = true; }
+    target[0] = x; target[1] = y;
+    this.draw();
+    this.onChange(this.corners, this.valid(), this.netPts);
+  }
 
   /** Pozicija u pikselima slike iz dogadjaja. */
   toImage(e) {
@@ -97,10 +127,12 @@ export class Marker {
     this.image = image;
     this.net = null;
     this.netPts = null;
+    this.netTouched = false;
     this.canvas.width = image.width;
     this.canvas.height = image.height;
     this.zoom = 1; this.pan = [0, 0];
     this.corners = this.defaultCorners();
+    this.netPts = this.netMidpoints();
     this.draw();
   }
 
@@ -109,7 +141,7 @@ export class Marker {
     return [[w * 0.24, h * 0.42], [w * 0.76, h * 0.42], [w * 0.72, h * 0.8], [w * 0.28, h * 0.8]];
   }
 
-  reset() { if (!this.image) return; this.corners = this.defaultCorners(); this.netPts = null; this.draw(); this.onChange(this.corners, this.valid(), null); }
+  reset() { if (!this.image) return; this.corners = this.defaultCorners(); this.netPts = this.netMidpoints(); this.netTouched = false; this.draw(); this.onChange(this.corners, this.valid(), this.netPts); }
 
   setZoom(on) {
     if (!this.image) return;
@@ -136,8 +168,10 @@ export class Marker {
     const target = this.drag.type === 'net' ? this.netPts?.[this.drag.i] : this.corners[this.drag.i];
     if (!target) return;
     let x = Math.max(0, Math.min(this.image.width, p[0])), y = Math.max(0, Math.min(this.image.height, p[1]));
-    if (this.drag.type === 'net') [x, y] = clampToQuad([x, y], this.corners);
+    if (this.drag.type === 'net') { [x, y] = clampToQuad([x, y], this.corners); this.netTouched = true; }
     target[0] = x; target[1] = y;
+    // dok se vuku uglovi, mreza (sredina kratkih ivica) prati stol dok je ne dirnes rucno
+    if (this.drag.type === 'corner' && !this.netTouched) this.netPts = this.netMidpoints();
     this.draw();
   }
 

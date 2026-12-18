@@ -143,7 +143,7 @@ function recheck() {
   state.cam = scaleCam(cam, s);
   // mreza se izvodi iz uglova stola (sredina duge strane), crta se kao bela isprekidana linija
   // Ako korisnik jos nije dirao mrezu, postavi je na izracunatu sredinu; posle je on vuce gde hoce.
-  if (!marker.netPts) marker.setNetPts(NET_ENDS.map(pt => project(cam, pt)));
+  if (!marker.netTouched) marker.setNetPts(NET_ENDS.map(pt => project(cam, pt)));
   const netPts = marker.netPts;
   marker.setNet(netPts[0], netPts[1]);
   state.netVideo = netPts.map(([x, y]) => [x * s, y * s]);
