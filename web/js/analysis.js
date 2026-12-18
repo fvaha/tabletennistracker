@@ -182,7 +182,7 @@ function fitVz(cam, p, vxy, tb, pts, sign) {
  * Geometrijski skokovi kao rezerva kad 3D fit odbaci sumnjiv luk: tacka gde je loptica najniza u slici,
  * projekcija padne na sto, pre toga pada a posle se dize, i horizontalni smer se nastavlja.
  */
-export function geometricBounces(track, cam) {
+export function geometricBounces(track, cam, unit = 1) {
   const events = [];
   for (const c of chunks(track)) {
     const n = c.length;
@@ -212,8 +212,32 @@ export function geometricBounces(track, cam) {
       if (!vzB || !vzA || vzB.err > 200 || vzA.err > 200) continue;
       const vb3 = [vb[0], vb[1], vzB.vz], va3 = [va[0], va[1], vzA.vz];
       const dir = Math.sign(vb[0]) || Math.sign(va[0]) || 1;
-      const wrap = (v, err) => ({ v, spin: 0, err, at: u => fly(p, v, u - q.t, 0) });
-      events.push({ kind: 'bounce', t: q.t, p, before: wrap(vb3, vzB.err), after: wrap(va3, vzA.err), x: q.x, y: q.y, dir, from: c[0].t, to: c[n - 1].t, geo: true });
+      const wrap = (v, err, spin = 0) => ({ v, spin, err, at: u => fly(p, v, u - q.t, spin) });
+      let before = wrap(vb3, vzB.err), after = wrap(va3, vzA.err);
+      // Bolji 3D fit kroz piksele kad uspe (tacniji prikaz putanje i brzina od grube procene)
+      const anchor = { t: q.t, p }, sigma = 2.4 * unit;
+      const tryFit = (paFirst) => {
+        let bf, af;
+        if (paFirst) {
+          bf = fitFlight(cam, beforePts, anchor, { sigma });
+          af = bf && fitFlight(cam, afterPts, anchor, { sigma, prior: [bf.v[0] * 0.9, bf.v[1] * 0.9, -bf.v[2] * 0.9] });
+        } else {
+          af = fitFlight(cam, afterPts, anchor, { sigma });
+          bf = af && fitFlight(cam, beforePts, anchor, { sigma, prior: [af.v[0] * 1.1, af.v[1] * 1.1, -af.v[2] * 1.1] });
+        }
+        if (!bf || !af || bf.err > 4.5 || af.err > 4.5) return null;
+        if (bf.v[2] > -0.1 || af.v[2] < 0.1) return null;
+        if (bf.v[0] * af.v[0] < 0) return null;
+        const nb = norm(bf.v), na = norm(af.v);
+        if (nb > 30 || na > 30 || nb < 0.5 || na < 0.5) return null;
+        return { bf, af };
+      };
+      const fitted = tryFit(beforePts.length >= afterPts.length) ?? tryFit(beforePts.length < afterPts.length);
+      if (fitted) {
+        before = { v: fitted.bf.v, spin: fitted.bf.spin, err: fitted.bf.err, at: fitted.bf.at };
+        after = { v: fitted.af.v, spin: fitted.af.spin, err: fitted.af.err, at: fitted.af.at };
+      }
+      events.push({ kind: 'bounce', t: q.t, p, before, after, x: q.x, y: q.y, dir, from: c[0].t, to: c[n - 1].t, geo: true });
     }
   }
   return events;
@@ -257,7 +281,10 @@ function shotFrom(first, rally, hits) {
   const prev = rally[rally.length - 1];
   const hit = [...hits].reverse().find(h => h.t < first.t + 0.06 && h.dir === first.dir && first.t - h.t < 1.2 && (!prev || h.t > prev.lastT));
   const t = hit ? hit.t : Math.max(first.from, prev ? prev.lastT : -Infinity);
-  const at = first.before.at(Math.max(t, first.t - 0.6)), speed = norm(at.v);
+  const at = first.before.at(Math.max(t, first.t - 0.6));
+  let speed = norm(at.v);
+  // ako fit eksplodira unazad, uzmi brzinu u samom skoku (blizu prave brzine udarca)
+  if (!Number.isFinite(speed) || speed > MAX_SPEED || speed < 0.8) speed = norm(first.before.v);
   return { t, seenHit: Boolean(hit), hx: hit?.x, hy: hit?.y, side: first.dir > 0 ? 0 : 1, dir: first.dir, bounces: [first], lastT: first.t,
     kmh: speed < MAX_SPEED && speed > 1 && first.t - first.from > 0.06 ? speed * 3.6 : null, unseen: 0 };
 }
@@ -340,7 +367,7 @@ export function analyse(raw, cam, unit, fps) {
   if (!cam) return { track, events: [], rallies: [], landings: [], stats: null };
   let events = findEvents(track, cam, unit);
   if (!events.some(e => e.kind === 'bounce')) events = findEvents(track, cam, unit, LOOSE);
-  const geo = geometricBounces(track, cam).filter(g => !events.some(e => e.kind === 'bounce' && Math.abs(e.t - g.t) < 0.18));
+  const geo = geometricBounces(track, cam, unit).filter(g => !events.some(e => e.kind === 'bounce' && Math.abs(e.t - g.t) < 0.18));
   if (geo.length) events = applyRules([...events, ...geo].sort((a, b) => a.t - b.t));
   const rallies = findRallies(events), land = landings(rallies);
   const shots = rallies.flatMap(r => r.shots), speeds = k => shots.filter(s => s.side === k && s.kmh).map(s => s.kmh);

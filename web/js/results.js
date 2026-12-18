@@ -112,7 +112,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
 
 export class Results {
   constructor({ onProblem = () => {} } = {}) {
-    this.data = null; this.view = 'replay'; this.turn = 0; this.tilt = 0.42; this.t = 0; this.onProblem = onProblem;
+    this.data = null; this.view = 'replay'; this.turn = 0; this.tilt = 0.42; this.t = 0; this.replayT = 0; this.lastTs = 0; this.onProblem = onProblem;
     this.layers = { ball: true, players: true, bats: true, table: true, speeds: true, close: false };
     this.video = $('video');
     this.picture = $('picture');
@@ -187,6 +187,7 @@ export class Results {
   follow() {
     if (!this.data) return;
     this.t = this.video.currentTime;
+    if (this.video.paused) { this.replayT = this.t; this.lastTs = 0; }
     this.timeline();
     this.court();
     if (!$('numbers').hidden) {
@@ -198,6 +199,7 @@ export class Results {
   loop() {
     if (!this.data) return;
     const v = this.video;
+    { const now = performance.now(); if (!v.paused) { const dt = this.lastTs ? Math.min(0.1, (now - this.lastTs) / 1000) : 0; this.replayT += dt * 0.5; if (this.replayT > this.data.to) this.replayT = this.data.from; } this.lastTs = now; }
     if (v.readyState >= 2) {
       if (this.layers.close) {
         const g = this.data.game ?? { left: 0, top: 0, width: v.videoWidth, height: v.videoHeight };
@@ -218,7 +220,7 @@ export class Results {
     $('speed').textContent = { 1: '1x', 0.5: '0.5x', 0.25: '0.25x' }[v.playbackRate] ?? `${v.playbackRate}x`;
   }
 
-  seek(t) { this.video.currentTime = Math.max(this.data.from, Math.min(this.data.to, t)); this.t = this.video.currentTime; this.follow(); }
+  seek(t) { this.video.currentTime = Math.max(this.data.from, Math.min(this.data.to, t)); this.t = this.video.currentTime; this.replayT = this.t; this.lastTs = 0; this.follow(); }
 
   setView(view) {
     this.view = view;
@@ -237,7 +239,8 @@ export class Results {
       return;
     }
     const plan = this.view === 'plan';
-    if (plan) drawPlan(c, this.data, this.t); else drawReplay(c, this.data, this.t, this.turn, this.tilt);
+    const rt = this.video.paused ? this.t : Math.min(this.data.to, Math.max(this.data.from, this.replayT || this.t));
+    if (plan) drawPlan(c, this.data, this.t); else drawReplay(c, this.data, rt, this.turn, this.tilt);
     const n = this.data.result.landings.length;
     const note = plan ? `${n} ${n === 1 ? 'mesto doskoka' : 'mesta doskoka'}. Klikni tacku da vidis udarac.` : 'Prevuci da okrenes sto.';
     if ($('court-note').textContent !== note) $('court-note').textContent = note;
