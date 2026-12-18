@@ -72,7 +72,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       const age = t - q.t;
       if (age < 0 || age > 0.32) continue;
       g.globalAlpha = 0.08 + 0.34 * (1 - age / 0.32);
-      g.fillStyle = '#f2b21b';
+      g.fillStyle = '#4cc9f0';
       g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(1.2, R * 0.24 * (1 - age / 0.32)), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
@@ -81,7 +81,7 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     for (const q of dets) { const d = Math.abs(q.t - t); if (d < bd) { bd = d; best = q; } }
     if (best) {
       const bx = X(best.x), by = Y(best.y);
-      g.strokeStyle = '#f2b21b'; g.lineWidth = Math.max(2, R * 0.28);
+      g.strokeStyle = '#4cc9f0'; g.lineWidth = Math.max(2, R * 0.28);
       g.beginPath(); g.arc(bx, by, R, 0, 7); g.stroke();
       g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
       g.beginPath(); g.arc(bx, by, R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();

@@ -176,20 +176,20 @@ function drawLive(canvas, f, trail, info) {
   // trag loptice: zadnje 2 s, glatka kriva + tackice
   const t = f.t, pts = trail.filter(q => q && t - q.t <= 2.0);
   if (pts.length > 1) {
-    g.strokeStyle = 'rgb(242 178 27 / 0.92)'; g.lineWidth = 3.2;
+    g.strokeStyle = 'rgb(76 201 240 / 0.95)'; g.lineWidth = 3.2;
     let [px, py] = at(pts[0].x, pts[0].y); g.beginPath(); g.moveTo(px, py);
     for (let i = 1; i < pts.length - 1; i++) {
       const [x1, y1] = at(pts[i].x, pts[i].y), [x2, y2] = at(pts[i + 1].x, pts[i + 1].y);
       g.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
     }
     const [lx, ly] = at(pts[pts.length - 1].x, pts[pts.length - 1].y); g.lineTo(lx, ly); g.stroke();
-    g.fillStyle = '#f2b21b';
+    g.fillStyle = '#4cc9f0';
     for (let i = 0; i < pts.length; i += 6) { const [x, y] = at(pts[i].x, pts[i].y); g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
   }
   // trenutna loptica: prsten kao u rezultatu
   if (f.ball) {
     const [x, y] = at(f.ball.x, f.ball.y);
-    g.strokeStyle = '#f2b21b'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
+    g.strokeStyle = '#4cc9f0'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
     g.strokeStyle = 'rgb(13 13 15 / 0.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 11.5, 0, 7); g.stroke();
   }
   // brojac udaraca i brzina u uglu
