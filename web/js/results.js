@@ -63,18 +63,22 @@ export function drawAnnotated(g, W, H, t, src, opts) {
   }
 
   if (layers.ball) {
+    const R = Math.max(6, W / 160);
     for (let age = 0.3; age >= 0; age -= 0.02) {
       const p = ballPixel(res.track, t - age);
       if (!p) continue;
-      g.globalAlpha = 0.12 + 0.5 * (1 - age / 0.3);
+      g.globalAlpha = 0.08 + 0.32 * (1 - age / 0.3);
       g.fillStyle = '#f2b21b';
-      g.beginPath(); g.arc(X(p.x), Y(p.y), 2 + 3 * (1 - age / 0.3), 0, 7); g.fill();
+      g.beginPath(); g.arc(X(p.x), Y(p.y), Math.max(1.2, R * 0.22 * (1 - age / 0.3)), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
     const p = ballPixel(res.track, t);
     if (p) {
-      g.fillStyle = '#ffe9a8'; g.strokeStyle = '#17130a'; g.lineWidth = 2;
-      g.beginPath(); g.arc(X(p.x), Y(p.y), 6, 0, 7); g.fill(); g.stroke();
+      // samo prsten oko prave loptice, da se ne pomesa sa belom lopticom u snimku
+      g.strokeStyle = '#f2b21b'; g.lineWidth = Math.max(2, R * 0.28);
+      g.beginPath(); g.arc(X(p.x), Y(p.y), R, 0, 7); g.stroke();
+      g.strokeStyle = 'rgb(13 13 15 / 0.7)'; g.lineWidth = Math.max(1, R * 0.1);
+      g.beginPath(); g.arc(X(p.x), Y(p.y), R + Math.max(1.5, R * 0.18), 0, 7); g.stroke();
     }
   }
 

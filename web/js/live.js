@@ -166,14 +166,14 @@ export class LiveTracker {
     }
     for (let i = 0; i < this.trail.length; i++) {
       const p = this.trail[i], a = (i + 1) / this.trail.length;
-      g.globalAlpha = a * 0.8; g.fillStyle = '#f2b21b';
-      g.beginPath(); g.arc(p.x * kx, p.y * ky, 2 + 3 * a, 0, 7); g.fill();
+      g.globalAlpha = a * 0.55; g.fillStyle = '#f2b21b';
+      g.beginPath(); g.arc(p.x * kx, p.y * ky, 1.2 + 2.2 * a, 0, 7); g.fill();
     }
     g.globalAlpha = 1;
     const last = this.trail[this.trail.length - 1];
     if (last) {
-      g.fillStyle = '#ffe9a8'; g.strokeStyle = '#17130a'; g.lineWidth = 2;
-      g.beginPath(); g.arc(last.x * kx, last.y * ky, 7, 0, 7); g.fill(); g.stroke();
+      g.strokeStyle = '#f2b21b'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(last.x * kx, last.y * ky, 10, 0, 7); g.stroke();
     }
     const bits = [];
     if (this.fps) bits.push(`${this.fps.toFixed(0)} kad/s`);
