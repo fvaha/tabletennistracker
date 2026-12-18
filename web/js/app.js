@@ -131,7 +131,8 @@ function recheck() {
     $('go').disabled = true;
     return;
   }
-  const cam = solveCamera(c, state.img.width, state.img.height, { flip: state.flip });
+  const netHint = marker.netPts && marker.netPts.length === 2 && Math.hypot(marker.netPts[0][0] - marker.netPts[1][0], marker.netPts[0][1] - marker.netPts[1][1]) > 12 ? marker.netPts : null;
+  const cam = solveCamera(c, state.img.width, state.img.height, { flip: state.flip, net: netHint });
   if (!cam) {
     state.cam = null;
     marker.setNet(null, null);
@@ -143,7 +144,8 @@ function recheck() {
   // mreza se izvodi iz uglova stola (sredina duge strane), crta se kao bela isprekidana linija
   const imgCam = cam, netPts = NET_ENDS.map(pt => project(imgCam, pt));
   marker.setNet(netPts[0], netPts[1]);
-  verdict.textContent = 'Sto izgleda dobro. Mreza je na sredini (bela linija). Ako je na pogresnoj strani, pritisni dugme ispod.';
+  marker.setNetPts(netPts);
+  verdict.textContent = 'Sto izgleda dobro. Plave tacke treba da budu na krajevima mreze; ako nisu, prevuci ih.';
   verdict.classList.remove('bad');
   $('go').disabled = false;
 }

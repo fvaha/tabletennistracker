@@ -13,6 +13,7 @@ export class Marker {
     this.g = this.canvas.getContext('2d');
     this.corners = null;
     this.net = null;
+    this.netPts = null;   // dve tacke mreze koje korisnik moze da prevuce
     this.image = null;
     this.zoom = 1;
     this.pan = [0, 0];
@@ -28,24 +29,25 @@ export class Marker {
     c.addEventListener('pointerdown', e => {
       if (!this.image) return;
       const p = this.toImage(e);
-      let best = -1, bd = HIT * this.fitScale();
-      this.corners.forEach((q, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = i; } });
+      let best = null, bd = HIT * this.fitScale();
+      this.corners.forEach((q, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = { type: 'corner', i }; } });
+      (this.netPts ?? []).forEach((q, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = { type: 'net', i }; } });
       c.setPointerCapture(e.pointerId);
-      if (best >= 0) { this.drag = best; this.move(e); return; }
+      if (best) { this.drag = best; this.move(e); return; }
       if (this.zoom > 1) {
         this.drag = -2;
         this.panStart = [e.clientX, e.clientY, ...this.pan];
       }
     });
     c.addEventListener('pointermove', e => {
-      if (this.drag >= 0) this.move(e);
+      if (this.drag && this.drag.type) this.move(e);
       else if (this.drag === -2) {
         const r = c.getBoundingClientRect(), k = this.image.width / r.width;
         this.pan = [this.panStart[2] + (e.clientX - this.panStart[0]) * k, this.panStart[3] + (e.clientY - this.panStart[1]) * k];
         this.clampPan(); this.draw();
       }
     });
-    const end = () => { if (this.drag >= 0) this.onChange(this.corners, this.valid()); this.drag = -1; };
+    const end = () => { if (this.drag && this.drag.type) this.onChange(this.corners, this.valid(), this.netPts); this.drag = -1; };
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
   }
@@ -66,6 +68,7 @@ export class Marker {
   load(image) {
     this.image = image;
     this.net = null;
+    this.netPts = null;
     this.canvas.width = image.width;
     this.canvas.height = image.height;
     this.zoom = 1; this.pan = [0, 0];
@@ -78,7 +81,7 @@ export class Marker {
     return [[w * 0.24, h * 0.42], [w * 0.76, h * 0.42], [w * 0.72, h * 0.8], [w * 0.28, h * 0.8]];
   }
 
-  reset() { if (!this.image) return; this.corners = this.defaultCorners(); this.draw(); this.onChange(this.corners, this.valid()); }
+  reset() { if (!this.image) return; this.corners = this.defaultCorners(); this.netPts = null; this.draw(); this.onChange(this.corners, this.valid(), null); }
 
   setZoom(on) {
     if (!this.image) return;
@@ -102,9 +105,10 @@ export class Marker {
 
   move(e) {
     const p = this.toImage(e);
-    const c = this.corners[this.drag];
-    c[0] = Math.max(0, Math.min(this.image.width, p[0]));
-    c[1] = Math.max(0, Math.min(this.image.height, p[1]));
+    const target = this.drag.type === 'net' ? this.netPts?.[this.drag.i] : this.corners[this.drag.i];
+    if (!target) return;
+    target[0] = Math.max(0, Math.min(this.image.width, p[0]));
+    target[1] = Math.max(0, Math.min(this.image.height, p[1]));
     this.draw();
   }
 
@@ -117,7 +121,8 @@ export class Marker {
   }
 
   /** Linija mreze (dve tacke u pikselima slike) koju racunamo iz kamere, ne stavlja je korisnik. */
-  setNet(a, b) { this.net = a && b ? [a, b] : null; this.draw(); }
+  setNet(a, b) { this.net = a && b ? [a, b] : null; if (a && b && !this.netPts) this.netPts = [[...a], [...b]]; this.draw(); }
+  setNetPts(pts) { this.netPts = pts ? pts.map(p => [...p]) : null; this.draw(); }
 
   draw() {
     const g = this.g;
@@ -155,6 +160,12 @@ export class Marker {
       g.beginPath(); g.arc(q[0], q[1], DOT_R, 0, 7);
       g.fillStyle = '#f2b21b'; g.fill();
       g.lineWidth = 2; g.strokeStyle = '#17130a'; g.stroke();
+    }
+    for (const p of (this.netPts ?? [])) {
+      const q = this.fromImage(p[0], p[1]);
+      g.beginPath(); g.arc(q[0], q[1], DOT_R, 0, 7);
+      g.fillStyle = '#4cc9f0'; g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#0d0d0f'; g.stroke();
     }
   }
 }

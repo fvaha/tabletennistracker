@@ -186,7 +186,17 @@ export function solveCamera(taps, w, h, { flip = false, net = null } = {}) {
   const c = orderCorners(taps);
   if (!isConvex(c)) return null;
   const turned = [c[1], c[2], c[3], c[0]];
-  const opts = [c, turned].map(k => ({ corners: k, cam: fitCamera(k, w, h, net) })).filter(o => o.cam).sort((a, b) => a.cam.cost - b.cam.cost);
+  const opts = [c, turned].map(k => ({ corners: k, cam: fitCamera(k, w, h, null) })).filter(o => o.cam);
+  if (!opts.length) return null;
+  if (net) {
+    // Dve tacke mreze (levo i desno) odredjuju orijentaciju: probaj oba uparivanja krajeva.
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    for (const o of opts) {
+      const [p, q] = NET_ENDS.map(e => project(o.cam, e));
+      o.score = Math.min(dist(p, net[0]) + dist(q, net[1]), dist(p, net[1]) + dist(q, net[0]));
+    }
+    opts.sort((a, b) => a.score - b.score || a.cam.cost - b.cam.cost);
+  } else opts.sort((a, b) => a.cam.cost - b.cam.cost);
   const pick = opts[flip ? 1 : 0] || opts[0];
   if (!pick) return null;
   return { ...pick.cam, corners: pick.corners, width: w, height: h };
