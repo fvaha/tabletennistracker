@@ -25,8 +25,10 @@ export function drawAnnotated(g, W, H, t, src, opts) {
     g.beginPath();
     cam.corners.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))));
     g.closePath(); g.stroke();
-    g.setLineDash([6, 6]); g.lineWidth = 1.5; g.strokeStyle = 'rgb(243 238 229 / 0.55)';
-    const a = project(cam, [1.37, -0.08, 0]), b = project(cam, [1.37, 1.605, 0]);
+    g.setLineDash([6, 6]); g.lineWidth = 1.5; g.strokeStyle = 'rgb(243 238 229 / 0.8)';
+    let a, b;
+    if (data.net && data.net.length === 2) { a = data.net[0]; b = data.net[1]; }
+    else { a = project(cam, [1.37, -0.08, 0]); b = project(cam, [1.37, 1.605, 0]); }
     g.beginPath(); g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); g.stroke();
     g.setLineDash([]);
   }
@@ -44,12 +46,12 @@ export function drawAnnotated(g, W, H, t, src, opts) {
       g.beginPath();
       for (const [i, j] of BONES) {
         const a = p.pts[i], b = p.pts[j];
-        if (a.v > 0.35 && b.v > 0.35) { g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); }
+        if (a.v > 0.5 && b.v > 0.5) { g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); }
       }
       g.stroke();
       for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
         const a = p.pts[i];
-        if (a.v > 0.35) { g.fillStyle = SIDE[p.side] ?? '#f3eee5'; g.beginPath(); g.arc(X(a.x), Y(a.y), 2.4, 0, 7); g.fill(); }
+        if (a.v > 0.5) { g.fillStyle = SIDE[p.side] ?? '#f3eee5'; g.beginPath(); g.arc(X(a.x), Y(a.y), 2.4, 0, 7); g.fill(); }
       }
     }
   }

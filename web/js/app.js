@@ -146,6 +146,7 @@ function recheck() {
   if (!marker.netPts) marker.setNetPts(NET_ENDS.map(pt => project(cam, pt)));
   const netPts = marker.netPts;
   marker.setNet(netPts[0], netPts[1]);
+  state.netVideo = netPts.map(([x, y]) => [x * s, y * s]);
   verdict.textContent = 'Sto izgleda dobro. Plave tacke treba da budu na krajevima mreze; ako nisu, prevuci ih.';
   verdict.classList.remove('bad');
   $('go').disabled = false;
@@ -165,7 +166,7 @@ function drawLive(canvas, f, trail, info) {
   for (const p of f._held.people) {
     g.strokeStyle = SIDE[p.side] ?? '#8be9fd'; g.lineWidth = 2.5;
     g.beginPath();
-    for (const [i, j] of BONES) { const a = p.pts[i], b = p.pts[j]; if (a.v > 0.35 && b.v > 0.35) { g.moveTo(...at(a.x, a.y)); g.lineTo(...at(b.x, b.y)); } }
+    for (const [i, j] of BONES) { const a = p.pts[i], b = p.pts[j]; if (a.v > 0.5 && b.v > 0.5) { g.moveTo(...at(a.x, a.y)); g.lineTo(...at(b.x, b.y)); } }
     g.stroke();
     g.fillStyle = SIDE[p.side] ?? '#8be9fd';
     for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { const a = p.pts[i]; if (a.v > 0.35) { g.beginPath(); g.arc(...at(a.x, a.y), 2.2, 0, 7); g.fill(); } }
@@ -265,6 +266,7 @@ async function runTrack(cam) {
       url: state.url, video: v, cam, result, raw,
       people: assigned.people, bats: assigned.bats,
       area: raw.area, game: raw.game, from, to, width: v.width, height: v.height,
+      net: state.netVideo ?? null,
     };
     state.data = data; state.raw = raw;
     showStep('result');
