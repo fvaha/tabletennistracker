@@ -48,16 +48,27 @@ export function choosePlayers(people, cam) {
   return [0, 1].flatMap(s => items.filter(p => p.side === s).sort((a, b) => a.d - b.d).slice(0, 2)).map(({ pts, side }) => ({ pts, side }));
 }
 
-/** Reket pripada ruci: otpadaju okviri koji nisu blizu zgloba nijednog igraca. */
+/** Reket pripada ruci: zadrzi okvire blizu zgloba, ali odbaci saku (reket se proteze dalje od zgloba nego saka). */
 export function heldBats(bats, players) {
-  if (!players.length) return bats.filter(b => b.s > 0.5);
+  if (!players.length) return bats.filter(b => b.s > 0.55);
   return bats.flatMap(b => {
     const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, size = Math.max(b.x1 - b.x0, b.y1 - b.y0);
-    const near = players.map(p => {
+    let best = null;
+    for (const p of players) {
       const torso = Math.hypot(p.pts[11].x - p.pts[23].x, p.pts[11].y - p.pts[23].y) || size;
-      return { side: p.side, d: Math.min(...[15, 16, 19, 20].map(i => Math.hypot(p.pts[i].x - cx, p.pts[i].y - cy))) / (torso * 0.6 + size) };
-    }).sort((a, q) => a.d - q.d)[0];
-    return near.d < 1 ? [{ ...b, side: near.side }] : [];
+      for (const i of [15, 16, 19, 20]) {
+        const a = p.pts[i];
+        if (a.v < 0.5) continue;
+        const d = Math.hypot(a.x - cx, a.y - cy) / (torso * 0.6 + size);
+        if (!best || d < best.d) best = { d, side: p.side, wx: a.x, wy: a.y, torso };
+      }
+    }
+    if (!best || best.d >= 1) return [];
+    // Saka grli zglob (dalji ugao je blizu sake); reket se proteze dalje od zgloba.
+    const corners = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]];
+    const far = Math.max(...corners.map(c => Math.hypot(c[0] - best.wx, c[1] - best.wy)));
+    if (far < best.torso * 0.3) return [];
+    return [{ ...b, side: best.side }];
   });
 }
 
