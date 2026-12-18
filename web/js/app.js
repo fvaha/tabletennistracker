@@ -155,8 +155,8 @@ function recheck() {
 // --- pracenje snimka ---
 function drawLive(canvas, f, trail, info) {
   const shot = f.canvas, area = f.area, Wc = canvas.width, Hc = canvas.height, g = canvas.getContext('2d');
-  const { k } = layout(area), ox = (512 - area.width * k) / 2, oy = (288 - area.height * k) / 2, sc = Wc / 512;
-  const at = (x, y) => [((x - area.left) * k + ox) * sc, ((y - area.top) * k + oy) * sc];
+  const { kx, ky } = layout(area), sc = Wc / 512;
+  const at = (x, y) => [((x - area.left) * kx) * sc, ((y - area.top) * ky) * sc];
   if (!f._held) f._held = { people: [], bats: [] };
   if (f.people) f._held.people = f.people;
   if (f.bats) f._held.bats = f.bats;

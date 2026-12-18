@@ -129,7 +129,7 @@ export class LiveTracker {
         this.fpsCount++;
         const now = performance.now();
         if (now - this.fpsAt > 500) { this.fps = (this.fpsCount * 1000) / (now - this.fpsAt); this.fpsCount = 0; this.fpsAt = now; }
-        const { k, toVideo } = layout({ left: 0, top: 0, width: v.videoWidth, height: v.videoHeight });
+        const { toVideo } = layout({ left: 0, top: 0, width: v.videoWidth, height: v.videoHeight });
         for (const h of hits) {
           const [x, y] = toVideo(h.x, h.y);
           const t = v.currentTime;

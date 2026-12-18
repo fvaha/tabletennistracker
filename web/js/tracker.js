@@ -69,11 +69,10 @@ export function playArea(video, cam) {
   return { area, game: around(cam, area, AIR) };
 }
 
-/** Kako se isecak uklapa u W x H sliku mreze. */
+/** Kako se isecak uklapa u W x H sliku mreze (fill, bez crnih ivica). */
 export function layout(area) {
-  const k = Math.min(W / area.width, H / area.height);
-  const ox = (W - area.width * k) / 2, oy = (H - area.height * k) / 2;
-  return { k, toVideo: (x, y) => [area.left + (x - ox) / k, area.top + (y - oy) / k] };
+  const kx = W / area.width, ky = H / area.height;
+  return { kx, ky, toVideo: (x, y) => [area.left + x / kx, area.top + y / ky] };
 }
 
 function canvas(w, h) {
@@ -95,7 +94,7 @@ function reader() {
 }
 
 const sinkOf = (video, o) => (video.element ? new ElementSink(video.element, o) : new CanvasSink(video.track, o));
-const sinkFor = (video, area, pool) => sinkOf(video, { width: W * BIG, height: H * BIG, fit: 'contain', crop: area, poolSize: pool });
+const sinkFor = (video, area, pool) => sinkOf(video, { width: W * BIG, height: H * BIG, fit: 'fill', crop: area, poolSize: pool });
 
 /** Mirna pozadina: srednja vrednost svakog piksela kroz ceo klip. */
 async function background(video, area, from, to, read) {
@@ -170,7 +169,7 @@ const overlap = (a, b) => {
 const distinct = (list, same, max) => list.reduce((keep, b) => (keep.length < max && keep.every(k => !same(k, b)) ? [...keep, b] : keep), []);
 
 function closeUps(views, area, size) {
-  const { k } = layout(area), ox = (W - area.width * k) / 2, oy = (H - area.height * k) / 2;
+  const { kx, ky } = layout(area);
   return views.map(v => {
     const square = v.width === v.height, w = square ? size : W, h = square ? size : H, c = canvas(w, h), g = c.getContext('2d');
     const s = Math.min(w / v.width, h / v.height), dx = (w - v.width * s) / 2, dy = (h - v.height * s) / 2;
@@ -178,7 +177,7 @@ function closeUps(views, area, size) {
       w, h, toVideo: (x, y) => [v.left + (x - dx) / s, v.top + (y - dy) / s],
       draw: src => {
         g.clearRect(0, 0, w, h);
-        g.drawImage(src, ((v.left - area.left) * k + ox) * BIG, ((v.top - area.top) * k + oy) * BIG, v.width * k * BIG, v.height * k * BIG, dx, dy, v.width * s, v.height * s);
+        g.drawImage(src, (v.left - area.left) * kx * BIG, (v.top - area.top) * ky * BIG, v.width * kx * BIG, v.height * ky * BIG, dx, dy, v.width * s, v.height * s);
         return c;
       },
     };
@@ -222,7 +221,7 @@ function changed(frame, back) {
  * nets: { ball, bat, pose } (bat i pose smeju biti null). onFrame dobija rezultate uzivo i napredak 0..1.
  */
 export async function track(video, nets, { cam = null, from, to, every = null, batEvery = null, poseEvery = null, signal, onFrame = () => {} }) {
-  const { area, game } = playArea(video, cam), { k, toVideo } = layout(area), read = reader();
+  const { area, game } = playArea(video, cam), { kx, toVideo } = layout(area), read = reader();
   // Model je ucen na ~30 fps, pa uzorkuj na 30 fps (na 60 fps -> svaki drugi kadar).
   const step = every || Math.max(1, Math.round(video.fps / 30));
   const rate = video.fps / step;
@@ -230,7 +229,7 @@ export async function track(video, nets, { cam = null, from, to, every = null, b
   poseEvery = poseEvery ?? Math.max(2, Math.round(rate / 15));
   const back = await background(video, area, from, to, read);
   const finder = new BallFinder(nets.ball, back);
-  const out = { area, game, unit: 1 / k, fps: video.fps / step, from, to, ball: [], bats: [], people: [], frames: 0, moving: 0 };
+  const out = { area, game, unit: 1 / kx, fps: video.fps / step, from, to, ball: [], bats: [], people: [], frames: 0, moving: 0 };
   const motion = [], views = lookAt(cam, area), bodyViews = closeUps(views, area, BODY), findBats = nets.bat && batFinder(nets.bat, closeUps(views, area, CLOSE_UP));
   const times = [];
   let i = -1, n = 0;
