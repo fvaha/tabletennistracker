@@ -220,7 +220,7 @@ function changed(frame, back) {
  * Prati klip.
  * nets: { ball, bat, pose } (bat i pose smeju biti null). onFrame dobija rezultate uzivo i napredak 0..1.
  */
-export async function track(video, nets, { cam = null, from, to, every = null, batEvery = 3, poseEvery = 3, signal, onFrame = () => {} }) {
+export async function track(video, nets, { cam = null, from, to, every = null, batEvery = 3, poseEvery = 2, signal, onFrame = () => {} }) {
   const { area, game } = playArea(video, cam), { k, toVideo } = layout(area), read = reader();
   const step = every || Math.max(1, Math.round(video.fps / 30));
   const back = await background(video, area, from, to, read);
