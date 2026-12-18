@@ -8,7 +8,7 @@ export const W = 512, H = 288;
 const BIG = 3;
 const WIN_W = 128, WIN_H = 96;
 const KEEP = 9;
-const IDLE_SCAN = 6;
+const IDLE_SCAN = 2;
 const SURE = 0.5;
 const BAT_SURE = 0.35;
 const CLOSE_UP = 256;

@@ -1,5 +1,5 @@
 // Iz putanje loptice izvodi skokove, udarce i poene. Ciste funkcije, bez browser API-ja.
-import { BALL_R, LENGTH, NET_HEIGHT, WIDTH, cameraCentre, fitFlight, norm, onPlane, project, refineBounce, solve } from './geom.js';
+import { BALL_R, LENGTH, NET_HEIGHT, WIDTH, cameraCentre, fitFlight, flight, fly, norm, onPlane, project, refineBounce, solve } from './geom.js';
 
 const CHUNK_GAP = 0.3;   // s bez loptice: prekid putanje
 const RALLY_GAP = 1.6;   // s bez skoka: poen je gotov
@@ -127,6 +127,75 @@ function testBounce(cam, a, b, j, sigma, fitLimit = FIT_LIMIT) {
   return { kind: 'bounce', ...best, x: j.x, y: j.y, dir: Math.sign(before.v[0]), from: a.pts[0].t, to: b.pts[b.pts.length - 1].t };
 }
 
+
+/** Horizontalna brzina iz projekcije na ravan stola (linearni fit). */
+function groundVel(pts, cam) {
+  const arr = pts.map(o => ({ t: o.t, w: onPlane(cam, [o.x, o.y], BALL_R) })).filter(o => o.w);
+  if (arr.length < 2) return null;
+  const n = arr.length, t0 = arr[0].t;
+  let st = 0, sx = 0, sy = 0, stt = 0, stx = 0, sty = 0;
+  for (const o of arr) { const t = o.t - t0; st += t; sx += o.w[0]; sy += o.w[1]; stt += t * t; stx += t * o.w[0]; sty += t * o.w[1]; }
+  const den = n * stt - st * st;
+  if (Math.abs(den) < 1e-9) return null;
+  return [(n * stx - st * sx) / den, (n * sty - st * sy) / den];
+}
+
+/** Nadji vertikalnu brzinu (vz) koja najbolje pogadja piksele, uz fiksnu horizontalnu brzinu. */
+function fitVz(cam, p, vxy, tb, pts, sign) {
+  let best = null;
+  const times = pts.map(o => o.t - tb);
+  for (let z = 0.15; z <= 3.5; z += 0.05) {
+    const v = [vxy[0], vxy[1], sign * z], path = flight(p, v, times, 0).path;
+    let err = 0, n = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [u, w] = project(cam, path[i]);
+      if (!Number.isFinite(u) || !Number.isFinite(w)) continue;
+      err += Math.min(120, Math.hypot(u - pts[i].x, w - pts[i].y)); n++;
+    }
+    const mean = n ? err / n : Infinity;
+    if (!best || mean < best.err) best = { err: mean, vz: sign * z };
+  }
+  return best;
+}
+
+/**
+ * Geometrijski skokovi kao rezerva kad 3D fit odbaci sumnjiv luk: tacka gde je loptica najniza u slici,
+ * projekcija padne na sto, pre toga pada a posle se dize, i horizontalni smer se nastavlja.
+ */
+export function geometricBounces(track, cam) {
+  const events = [];
+  for (const c of chunks(track)) {
+    const n = c.length;
+    for (let i = 3; i < n - 3; i++) {
+      const q = c[i];
+      let isMax = true;
+      for (let k = -3; k <= 3; k++) if (k && c[i + k].y > q.y + 0.01) { isMax = false; break; }
+      if (!isMax) continue;
+      if (!(q.y > c[i - 1].y + 1.0 && q.y > c[i + 1].y + 1.0)) continue;
+      const p = onPlane(cam, [q.x, q.y], BALL_R);
+      if (!onTable(p)) continue;
+      const beforePts = c.slice(Math.max(0, i - 4), i).filter(o => q.t - o.t <= 0.2);
+      const afterPts = c.slice(i + 1, i + 5).filter(o => o.t - q.t <= 0.2);
+      if (beforePts.length < 2 || afterPts.length < 2) continue;
+      const vb = groundVel(beforePts, cam), va = groundVel(afterPts, cam);
+      if (!vb || !va) continue;
+      const sy1 = (q.y - beforePts[0].y) / Math.max(0.01, q.t - beforePts[0].t);
+      const sy2 = (afterPts[afterPts.length - 1].y - q.y) / Math.max(0.01, afterPts[afterPts.length - 1].t - q.t);
+      if (sy1 < 25 || sy2 > -25) continue;
+      if (vb[0] * va[0] < -0.25) continue;
+      const hb = Math.hypot(vb[0], vb[1]), ha = Math.hypot(va[0], va[1]);
+      if (hb > 30 || ha > 30 || Math.max(hb, ha) < 0.3) continue;
+      const vzB = fitVz(cam, p, vb, q.t, beforePts, -1), vzA = fitVz(cam, p, va, q.t, afterPts, 1);
+      if (!vzB || !vzA || vzB.err > 45 || vzA.err > 45) continue;
+      const vb3 = [vb[0], vb[1], vzB.vz], va3 = [va[0], va[1], vzA.vz];
+      const dir = Math.sign(vb[0]) || Math.sign(va[0]) || 1;
+      const wrap = (v, err) => ({ v, spin: 0, err, at: u => fly(p, v, u - q.t, 0) });
+      events.push({ kind: 'bounce', t: q.t, p, before: wrap(vb3, vzB.err), after: wrap(va3, vzA.err), x: q.x, y: q.y, dir, from: c[0].t, to: c[n - 1].t, geo: true });
+    }
+  }
+  return events;
+}
+
 /** Svi skokovi i udarci u putanji. */
 export function findEvents(track, cam, unit, opts = {}) {
   const events = [];
@@ -163,7 +232,7 @@ function applyRules(events) {
 
 function shotFrom(first, rally, hits) {
   const prev = rally[rally.length - 1];
-  const hit = [...hits].reverse().find(h => h.t < first.t && h.dir === first.dir && first.t - h.t < 1.2 && (!prev || h.t > prev.lastT));
+  const hit = [...hits].reverse().find(h => h.t < first.t + 0.06 && h.dir === first.dir && first.t - h.t < 1.2 && (!prev || h.t > prev.lastT));
   const t = hit ? hit.t : Math.max(first.from, prev ? prev.lastT : -Infinity);
   const at = first.before.at(Math.max(t, first.t - 0.6)), speed = norm(at.v);
   return { t, seenHit: Boolean(hit), hx: hit?.x, hy: hit?.y, side: first.dir > 0 ? 0 : 1, dir: first.dir, bounces: [first], lastT: first.t,
@@ -208,7 +277,7 @@ export function findRallies(events) {
   return rallies.map(r => {
     const done = r.map((s, i) => ({ ...s, clearance: netClearance(s), serve: i === 0 && s.bounces.length > 1 && !farSide(s.bounces[0]) }));
     return { shots: done, count: done.reduce((n, s) => n + 1 + s.unseen, 0), start: done[0].t, end: done[done.length - 1].lastT };
-  }).filter(r => r.count > 1 || r.shots[0].serve || r.shots[0].seenHit);
+  }).filter(r => r.count > 1 || r.shots[0].serve || r.shots[0].seenHit || (r.shots[0].bounces[0] && farSide(r.shots[0].bounces[0])));
 }
 
 /** Gde je svaki dobar udarac pao, gledano odozgo. */
@@ -247,6 +316,8 @@ export function analyse(raw, cam, unit, fps) {
   if (!cam) return { track, events: [], rallies: [], landings: [], stats: null };
   let events = findEvents(track, cam, unit);
   if (!events.some(e => e.kind === 'bounce')) events = findEvents(track, cam, unit, LOOSE);
+  const geo = geometricBounces(track, cam).filter(g => !events.some(e => e.kind === 'bounce' && Math.abs(e.t - g.t) < 0.18));
+  if (geo.length) events = applyRules([...events, ...geo].sort((a, b) => a.t - b.t));
   const rallies = findRallies(events), land = landings(rallies);
   const shots = rallies.flatMap(r => r.shots), speeds = k => shots.filter(s => s.side === k && s.kmh).map(s => s.kmh);
   const player = k => {
