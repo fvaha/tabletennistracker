@@ -298,7 +298,7 @@ function init() {
   fileEl.addEventListener('change', () => { if (fileEl.files[0]) loadFile(fileEl.files[0]); });
   $('try-demo').addEventListener('click', async () => {
     try {
-      const r = await fetch('/sample/preview.mp4');
+      const r = await fetch('/sample/tabletennis-side.mp4');
       if (!r.ok) throw new Error('Demo klip nije dostupan.');
       const f = new File([await r.blob()], 'demo.mp4', { type: 'video/mp4' });
       await loadFile(f);
