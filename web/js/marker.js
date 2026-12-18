@@ -12,6 +12,7 @@ export class Marker {
     stage.replaceChildren(this.canvas);
     this.g = this.canvas.getContext('2d');
     this.corners = null;
+    this.net = null;
     this.image = null;
     this.zoom = 1;
     this.pan = [0, 0];
@@ -64,6 +65,7 @@ export class Marker {
 
   load(image) {
     this.image = image;
+    this.net = null;
     this.canvas.width = image.width;
     this.canvas.height = image.height;
     this.zoom = 1; this.pan = [0, 0];
@@ -114,6 +116,9 @@ export class Marker {
     return (pos === 4 || neg === 4);
   }
 
+  /** Linija mreze (dve tacke u pikselima slike) koju racunamo iz kamere, ne stavlja je korisnik. */
+  setNet(a, b) { this.net = a && b ? [a, b] : null; this.draw(); }
+
   draw() {
     const g = this.g;
     if (!this.image) return;
@@ -129,6 +134,21 @@ export class Marker {
     g.beginPath();
     this.corners.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
     g.closePath(); g.stroke();
+    if (this.net) {
+      const a = this.net[0], b = this.net[1];
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgb(13 13 15 / 0.75)'; g.lineWidth = 6 / this.zoom;
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      g.strokeStyle = '#4cc9f0'; g.lineWidth = 3 / this.zoom;
+      g.setLineDash([9 / this.zoom, 6 / this.zoom]);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      g.setLineDash([]);
+      for (const q of this.net) { g.fillStyle = '#4cc9f0'; g.strokeStyle = '#0d0d0f'; g.lineWidth = 2 / this.zoom; g.beginPath(); g.arc(q[0], q[1], 5 / this.zoom, 0, 7); g.fill(); g.stroke(); }
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      g.font = `700 ${Math.round(15 / this.zoom)}px system-ui, sans-serif`;
+      g.textAlign = 'center'; g.fillStyle = '#4cc9f0'; g.strokeStyle = 'rgb(13 13 15 / 0.85)'; g.lineWidth = 4 / this.zoom;
+      g.strokeText('MREZA', mx, my - 10 / this.zoom); g.fillText('MREZA', mx, my - 10 / this.zoom);
+    }
     g.restore();
     for (const p of this.corners) {
       const q = this.fromImage(p[0], p[1]);

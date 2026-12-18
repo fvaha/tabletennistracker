@@ -1,7 +1,7 @@
 // Povezuje korake: izbor snimka, oznaka stola, pracenje, rezultati, cuvanje. I uzivo rezim.
 import { VideoError, layout, openVideo, playArea, smallFrames, stillAt, track } from './tracker.js';
 import { loadBall, loadBat, loadPose, device, DOWNLOAD_BYTES } from './models.js';
-import { LENGTH, WIDTH, solveCamera } from './geom.js';
+import { LENGTH, WIDTH, NET_ENDS, project, solveCamera } from './geom.js';
 import { analyse, endNames } from './analysis.js';
 import { assign } from './people.js';
 import { Marker } from './marker.js';
@@ -125,6 +125,7 @@ function recheck() {
   if (!c) return;
   if (!marker.valid()) {
     state.cam = null;
+    marker.setNet(null, null);
     verdict.textContent = 'Tacke se seku ili nisu cetvorougao. Prevuci ih na uglove stola.';
     verdict.classList.add('bad');
     $('go').disabled = true;
@@ -133,12 +134,16 @@ function recheck() {
   const cam = solveCamera(c, state.img.width, state.img.height, { flip: state.flip });
   if (!cam) {
     state.cam = null;
+    marker.setNet(null, null);
     verdict.textContent = 'Ne mogu da izracunam kameru iz ovih uglova. Probaj ponovo.';
     verdict.classList.add('bad'); $('go').disabled = true; return;
   }
   const s = state.video.width / state.img.width;
   state.cam = scaleCam(cam, s);
-  verdict.textContent = 'Sto izgleda dobro.';
+  // mreza se izvodi iz uglova stola (sredina duge strane), crta se kao bela isprekidana linija
+  const imgCam = cam, netPts = NET_ENDS.map(pt => project(imgCam, pt));
+  marker.setNet(netPts[0], netPts[1]);
+  verdict.textContent = 'Sto izgleda dobro. Mreza je na sredini (bela linija). Ako je na pogresnoj strani, pritisni dugme ispod.';
   verdict.classList.remove('bad');
   $('go').disabled = false;
 }
